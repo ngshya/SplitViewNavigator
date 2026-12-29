@@ -1,0 +1,145 @@
+/**
+ * The panel: connects the page, the tabs of its window and the executor.
+ */
+import { createChromeTabs, onTabsChange } from '../browser/chrome-tabs';
+import { createExecutor, type Executor } from '../core/executor';
+import { createRefresher, type Refresher } from '../core/refresher';
+import { rowsOf, type Row } from '../core/rows';
+import type { TabsApi } from '../core/tabs-api';
+import type { Action, Result, Snapshot, TabInfo } from '../core/types';
+import { get } from './dom';
+import { enableDrag } from './drag';
+import { createTabList, tabIdOf, type TabList } from './list';
+
+/** Long enough to collect the events of one change, too short to notice. */
+const REFRESH_DELAY: number = 40;
+
+/** How long a message stays, in milliseconds. */
+const MESSAGE_TIME: number = 5000;
+
+const search: HTMLInputElement = get(document, '#search', HTMLInputElement);
+const notice: HTMLElement = get(document, '#notice', HTMLElement);
+const empty: HTMLElement = get(document, '#empty', HTMLElement);
+const message: HTMLElement = get(document, '#message', HTMLElement);
+const listElement: HTMLUListElement = get(document, '#tabs', HTMLUListElement);
+
+async function start(): Promise<void> {
+  const { id: windowId } = await chrome.windows.getCurrent();
+  if (windowId === undefined) throw new Error('The panel has no window.');
+
+  const api: TabsApi = createChromeTabs(windowId);
+  const list: TabList = createTabList(listElement, get(document, '#row', HTMLTemplateElement));
+  let tabs: Snapshot = [];
+  let activeId: number | undefined;
+  /** Whether the next change comes from the panel itself. */
+  let ownChange: boolean = false;
+
+  function draw(): void {
+    const rows: Row[] = rowsOf(tabs, search.value);
+    const filtered: boolean = search.value.trim() !== '';
+    // With a filter the visible places are not the real ones.
+    list.draw(rows, { canSplit: api.canSplit, canDrag: !filtered });
+    empty.hidden = rows.some((row: Row): boolean => row.matches);
+  }
+
+  async function refresh(): Promise<void> {
+    tabs = await api.query();
+    draw();
+    const active: number | undefined = tabs.find((t: TabInfo): boolean => t.active)?.id;
+    // Follow the browser, but do not scroll away from where the user clicked.
+    if (active !== undefined && active !== activeId && !ownChange) list.reveal(active);
+    activeId = active;
+    ownChange = false;
+  }
+
+  const refresher: Refresher = createRefresher((): void => {
+    refresh().catch(report);
+  }, REFRESH_DELAY);
+
+  const executor: Executor = createExecutor(api, {
+    onBusyChange: (busy: boolean): void => {
+      if (busy) ownChange = true;
+      refresher.hold(busy);
+      // Also when nothing changed: the list may show a tab that is gone.
+      if (!busy) refresher.request();
+    },
+  });
+
+  function run(action: Action): void {
+    executor
+      .run(action)
+      .then((result: Result): void => {
+        showMessage(result.ok ? null : result.message);
+      })
+      .catch(report);
+  }
+
+  listElement.addEventListener('click', (event: MouseEvent): void => {
+    const tabId: number | null = tabIdOf(event.target);
+    if (tabId === null) return;
+    const button: Element | null = actionOf(event);
+    if (button === null) {
+      run({ type: 'open', tabId });
+    } else if (button.classList.contains('close')) {
+      run({ type: 'close', tabId });
+    } else if (event.detail <= 1) {
+      // The first click moves the rows, so the second click of a double click
+      // could land on another tab. The keyboard reports 0.
+      run({ type: 'place', tabId, side: button.classList.contains('left') ? 'left' : 'right' });
+    }
+  });
+
+  listElement.addEventListener('dblclick', (event: MouseEvent): void => {
+    const tabId: number | null = tabIdOf(event.target);
+    if (tabId !== null && actionOf(event) === null) run({ type: 'isolate', tabId });
+  });
+
+  enableDrag(listElement, {
+    tabs: (): Snapshot => tabs,
+    onDrop: (tabId: number, beforeId: number | null): void => {
+      run({ type: 'reorder', tabId, beforeId });
+    },
+  });
+
+  search.addEventListener('input', draw);
+  search.addEventListener('keydown', (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || search.value === '') return;
+    event.preventDefault();
+    search.value = '';
+    draw();
+  });
+
+  if (!api.canSplit) {
+    notice.textContent = 'The side buttons need Chromium 155 or later. The rest of the list works.';
+    notice.hidden = false;
+  }
+  onTabsChange((): void => {
+    refresher.request();
+  });
+  await refresh();
+}
+
+/** The side or close button that was clicked, or `null` for the rest of the row. */
+function actionOf(event: MouseEvent): Element | null {
+  return event.target instanceof Element ? event.target.closest('.action') : null;
+}
+
+let messageTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Shows a short message for a while. `null` takes it away. */
+function showMessage(text: string | null): void {
+  clearTimeout(messageTimer);
+  message.hidden = text === null;
+  message.textContent = text;
+  if (text === null) return;
+  messageTimer = setTimeout((): void => {
+    showMessage(null);
+  }, MESSAGE_TIME);
+}
+
+function report(error: unknown): void {
+  console.error(error);
+  showMessage('Something went wrong. Close the panel and open it again.');
+}
+
+start().catch(report);

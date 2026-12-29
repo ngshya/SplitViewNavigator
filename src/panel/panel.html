@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>SplitViewNavigator</title>
+    <link rel="stylesheet" href="panel.css" />
+    <script type="module" src="panel.js"></script>
+  </head>
+  <body>
+    <header>
+      <input id="search" type="search" placeholder="Search tabs" aria-label="Search tabs" autocomplete="off" spellcheck="false" />
+    </header>
+    <p id="notice" hidden></p>
+    <ul id="tabs" aria-label="Open tabs"></ul>
+    <p id="empty" hidden>No tabs found.</p>
+    <p id="message" role="status" hidden></p>
+
+    <template id="row">
+      <li class="row" draggable="true">
+        <button class="open" type="button">
+          <span class="icon"><img alt="" referrerpolicy="no-referrer" draggable="false" hidden /><span class="letter" aria-hidden="true"></span></span>
+          <span class="title"></span>
+        </button>
+        <button class="action left" type="button" title="Put on the left" aria-label="Put on the left">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect class="frame" x="1.5" y="2.5" width="13" height="11" rx="2" /><path class="half" d="M8 2.5H3.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2H8z" /></svg>
+        </button>
+        <button class="action right" type="button" title="Put on the right" aria-label="Put on the right">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect class="frame" x="1.5" y="2.5" width="13" height="11" rx="2" /><path class="half" d="M8 2.5h4.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8z" /></svg>
+        </button>
+        <button class="action close" type="button" title="Close" aria-label="Close">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path class="frame" d="m4 4 8 8m0-8-8 8" /></svg>
+        </button>
+      </li>
+    </template>
+  </body>
+</html>

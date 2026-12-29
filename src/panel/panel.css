@@ -1,0 +1,242 @@
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#ffffff, #1e1f22);
+  --text: light-dark(#1f2023, #e6e6e8);
+  --faint: light-dark(#66686e, #a0a2a8);
+  --line: light-dark(#dcdde1, #3a3c41);
+  --hover: light-dark(#f0f1f4, #2b2d31);
+  --view: light-dark(#e6eefc, #2a3548);
+  --accent: light-dark(#2563c9, #7db0ff);
+  --alert: light-dark(#fff3d6, #453a1f);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* `hidden` must win over the display values below. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 13px/1.3 system-ui, sans-serif;
+}
+
+header {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+#search {
+  width: 100%;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--hover);
+  color: inherit;
+  font: inherit;
+}
+
+#search:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+#notice,
+#message {
+  margin: 0;
+  padding: 7px 10px;
+  background: var(--alert);
+}
+
+#empty {
+  margin: 0;
+  padding: 14px;
+  color: var(--faint);
+  text-align: center;
+}
+
+#tabs {
+  position: relative;
+  flex: 1;
+  margin: 0;
+  padding: 4px 6px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+#empty:not([hidden]) {
+  flex: 1;
+}
+
+#tabs:has(+ #empty:not([hidden])) {
+  display: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding-right: 3px;
+  border-radius: 6px;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.row.in-view {
+  background: var(--view);
+}
+
+.row.active .title {
+  font-weight: 600;
+}
+
+/* The two tabs of a split share a frame, open where they meet. */
+.row.half-left,
+.row.half-right {
+  border: 1px solid var(--accent);
+}
+
+.row.half-left {
+  margin-top: 2px;
+  border-bottom-color: var(--line);
+  border-radius: 6px 6px 0 0;
+}
+
+.row.half-right {
+  margin-bottom: 2px;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+}
+
+.row.dragged {
+  opacity: 0.45;
+}
+
+/* The place where the dragged tab will land. */
+.row.drop-before::before,
+.row.drop-after::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 2px;
+  background: var(--accent);
+  content: '';
+  pointer-events: none;
+}
+
+.row.drop-before::before {
+  top: -1px;
+}
+
+.row.drop-after::after {
+  bottom: -1px;
+}
+
+button {
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px 0 7px;
+  text-align: left;
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.icon img {
+  width: 100%;
+  height: 100%;
+}
+
+.letter {
+  display: block;
+  border-radius: 4px;
+  background: var(--line);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row.pinned .title::before {
+  margin-right: 5px;
+  color: var(--accent);
+  content: '•' / 'Pinned';
+}
+
+.action {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--faint);
+}
+
+.action:hover:not(:disabled) {
+  background: var(--line);
+  color: var(--text);
+}
+
+.action:disabled {
+  opacity: 0.3;
+}
+
+/* The side where the tab already is. */
+.action[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.action svg {
+  width: 16px;
+  height: 16px;
+}
+
+.frame {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.3;
+}
+
+.half {
+  fill: currentColor;
+}
