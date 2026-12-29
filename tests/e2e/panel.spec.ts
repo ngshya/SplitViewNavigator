@@ -143,6 +143,11 @@ test.describe('search', () => {
 
 test.describe('dragging', () => {
   /** Drags a row onto the upper or lower part of another one. */
+  /** Waits for the rows in this order: a drag must start from the list as it is now. */
+  async function expectRows(panel: Page, names: string[]): Promise<void> {
+    await expect(panel.locator('.row .title')).toHaveText(names);
+  }
+
   async function drag(panel: Page, name: string, target: string, y: number): Promise<void> {
     await row(panel, name).dragTo(row(panel, target), { targetPosition: { x: 40, y } });
   }
@@ -152,6 +157,7 @@ test.describe('dragging', () => {
     const panel: Page = await desk.openPanel();
     await drag(panel, 'd', 'b', 4);
     await expectStrip(desk, 'a* d b c');
+    await expectRows(panel, ['a', 'd', 'b', 'c']);
     await drag(panel, 'a', 'c', 26);
     await expectStrip(desk, 'd b c a*');
   });
@@ -161,6 +167,7 @@ test.describe('dragging', () => {
     const panel: Page = await desk.openPanel();
     await drag(panel, 'b', 'd', 26);
     await expectStrip(desk, 'c d a*[ b]');
+    await expectRows(panel, ['c', 'd', 'a', 'b']);
     await drag(panel, 'a', 'c', 4);
     await expectStrip(desk, 'a*[ b] c d');
   });
@@ -221,6 +228,21 @@ test.describe('new tab on a side', () => {
       await expectStrip(desk, after);
     });
   }
+
+  test('enters the split also when another extension shows every new tab', async ({ desk }) => {
+    await desk.setUp('a b* c');
+    await desk.showNewTabs();
+    const panel: Page = await desk.openPanel();
+    await panel.getByRole('button', { name: 'New tab on the left' }).click();
+    await expectStrip(desk, 'a New Tab*[ b] c');
+  });
+
+  test('opens in the full window from its name', async ({ desk }) => {
+    await desk.setUp('l*[ r] c');
+    const panel: Page = await desk.openPanel();
+    await panel.getByRole('button', { name: 'New tab', exact: true }).click();
+    await expectStrip(desk, 'l[ r] c New Tab*');
+  });
 
   test('a double click opens one tab only', async ({ desk }) => {
     await desk.setUp('a* b');

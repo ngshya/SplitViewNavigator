@@ -191,7 +191,7 @@ describe('link in the other pane', () => {
 });
 
 describe('new tab on a side', () => {
-  function newTab(side: Side): Action {
+  function newTab(side: Side | null): Action {
     return { type: 'newTab', side };
   }
 
@@ -210,6 +210,23 @@ describe('new tab on a side', () => {
   it('takes the group and the pinned state of the split', async () => {
     expect(await after('l#1*[ r#1] c', newTab('right'))).toBe('l#1[ n#1*] r#1 c');
     expect(await after('a^* b', newTab('left'))).toBe('n^*[ a^] b');
+  });
+
+  it('opens at the end, in the full window, when no side is asked', async () => {
+    expect(await after('a* b c', newTab(null))).toBe('a b c n*');
+    expect(await after('l*[ r] c', newTab(null))).toBe('l[ r] c n*');
+  });
+
+  it.each<[string, Action, string]>([
+    ['a b* c', newTab('left'), 'a n*[ b] c'],
+    ['a b* c', newTab('right'), 'a b[ n*] c'],
+    ['a l*[ r] c', newTab('left'), 'a n*[ r] l c'],
+    ['a b* c', { type: 'openLink', tabId: idOf('b'), url: 'https://x.example/', closeOld: false }, 'a b[ x*] c'],
+  ])('enters the split of %s also when something else shows the new tab at once', async (strip, action, expected) => {
+    const tabs: FakeTabs = new FakeTabs(strip);
+    tabs.showsNewTabs = true;
+    expect(await createExecutor(tabs).run(action)).toEqual({ ok: true });
+    expect(tabs.toString()).toBe(expected);
   });
 });
 

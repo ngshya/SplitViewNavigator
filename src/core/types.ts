@@ -51,10 +51,11 @@ export interface LinkAction {
   readonly closeOld: boolean;
 }
 
-/** Open a new tab on one side of the visible split, or create the split. */
+/** Open a new tab. */
 export interface NewTabAction {
   readonly type: 'newTab';
-  readonly side: Side;
+  /** The side of the visible split, or of the one to create. `null` is the full window. */
+  readonly side: Side | null;
 }
 
 /** Everything the user can ask for. */

@@ -105,6 +105,11 @@ async function start(): Promise<void> {
   for (const side of ['left', 'right'] as const) {
     const button: HTMLButtonElement = get(newTab, `.${side}`, HTMLButtonElement);
     button.disabled = !api.canSplit;
+    connectNewTab(button, side);
+  }
+  connectNewTab(get(newTab, '.open', HTMLButtonElement), null);
+
+  function connectNewTab(button: HTMLButtonElement, side: Side | null): void {
     button.addEventListener('click', (event: MouseEvent): void => {
       // A double click must not open two tabs.
       if (event.detail <= 1) openNewTab(side).catch(report);
@@ -112,7 +117,7 @@ async function start(): Promise<void> {
   }
 
   /** Opens a new tab, and gives the focus to its window to write an address. */
-  async function openNewTab(side: Side): Promise<void> {
+  async function openNewTab(side: Side | null): Promise<void> {
     if (await perform({ type: 'newTab', side })) await chrome.windows.update(windowId, { focused: true });
   }
 
