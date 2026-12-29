@@ -173,29 +173,31 @@ export class Desk {
    *
    * @param gap - The space it leaves between the two windows.
    * @param delay - How long it waits before it undoes a change.
+   * @param edge - Where the space between the two windows is.
+   * @param margin - The space it leaves around them.
    */
-  public async startTiler(gap: number, delay: number): Promise<void> {
+  public async startTiler(gap: number, delay: number, edge: number = 700, margin: number = 0): Promise<void> {
     await this.worker.evaluate(
-      ([windowId, space, wait]: [number, number, number]): void => {
-        const tiler = { edge: 700, work: 0, layout: async (): Promise<void> => Promise.resolve() };
+      ([windowId, space, wait, start, around]: [number, number, number, number, number]): void => {
+        const tiler = { edge: start, work: 0, layout: async (): Promise<void> => Promise.resolve() };
         Object.assign(globalThis, { tiler });
         const put = async (id: number, left: number, width: number): Promise<void> => {
           const now = await chrome.windows.get(id);
           if (now.left === left && now.width === width) return;
           tiler.work++;
-          await chrome.windows.update(id, { left, top: 0, width, height: 800 });
+          await chrome.windows.update(id, { left, top: around, width, height: 800 - 2 * around });
         };
         tiler.layout = async (): Promise<void> => {
           const list = (await chrome.windows.getAll()).find((w) => w.type === 'popup');
           if (list?.id === undefined) return;
-          await put(windowId, 0, tiler.edge - space / 2);
-          await put(list.id, tiler.edge + space / 2, 1400 - tiler.edge - space / 2);
+          await put(windowId, around, tiler.edge - space / 2 - around);
+          await put(list.id, tiler.edge + space / 2, 1400 - around - tiler.edge - space / 2);
         };
         const later = (): void => void setTimeout(() => void tiler.layout(), wait);
         chrome.windows.onCreated.addListener(later);
         chrome.windows.onBoundsChanged.addListener(later);
       },
-      [this.windowId, gap, delay] as [number, number, number],
+      [this.windowId, gap, delay, edge, margin] as [number, number, number, number, number],
     );
   }
 

@@ -106,6 +106,11 @@ describe('another program that places the windows', () => {
     expect(isUndone(onLeft, onLeft, { browser })).toBe(false);
   });
 
+  it('is known also when the two places are only a few pixels apart', () => {
+    const list: Bounds = bounds(106, 229);
+    expect(isUndone(onLeft, { ...onLeft, list }, { list })).toBe(true);
+  });
+
   it('is not a person who moves a window to a new place', () => {
     const now: Pair = { ...onLeft, browser: bounds(500, 700) };
     expect(areBothMoved(onLeft, now)).toBe(false);

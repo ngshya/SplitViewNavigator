@@ -27,6 +27,9 @@ const MIN_BROWSER: number = 500;
 /** More than the title bar and the frame that some systems add to the bounds. */
 const FRAME: number = 40;
 
+/** What a system may change when it rounds the bounds. */
+const ROUNDING: number = 2;
+
 /**
  * Fills a part of the screen with the two windows.
  *
@@ -122,12 +125,7 @@ export function isUndone(asked: Pair, now: Pair, from: Partial<Pair>): boolean {
 
 /** Tells whether a window is really in another place, and not only by its frame. */
 export function moved(from: Bounds, to: Bounds): boolean {
-  return (
-    Math.abs(from.left - to.left) > FRAME ||
-    Math.abs(from.top - to.top) > FRAME ||
-    Math.abs(from.width - to.width) > FRAME ||
-    Math.abs(from.height - to.height) > FRAME
-  );
+  return isApart(from, to, FRAME);
 }
 
 /** Tells whether the middle of the browser is in this screen. */
@@ -137,9 +135,19 @@ export function isIn(browser: Bounds, screen: Bounds): boolean {
 }
 
 function isBack(asked: Bounds, now: Bounds, from: Bounds | undefined): boolean {
-  if (from === undefined || moved(from, now)) return false;
+  // Exact, because a manager may leave only a small space around the windows.
+  if (from === undefined || isApart(from, now, ROUNDING)) return false;
   // One that is only wider was refused by the system, which has a limit.
-  return moved(asked, now) && moved({ ...asked, width: Math.max(asked.width, now.width) }, now);
+  return isApart(asked, now, ROUNDING) && isApart({ ...asked, width: Math.max(asked.width, now.width) }, now, ROUNDING);
+}
+
+function isApart(a: Bounds, b: Bounds, distance: number): boolean {
+  return (
+    Math.abs(a.left - b.left) > distance ||
+    Math.abs(a.top - b.top) > distance ||
+    Math.abs(a.width - b.width) > distance ||
+    Math.abs(a.height - b.height) > distance
+  );
 }
 
 /** Moves the edge of the browser to the list, and leaves the far one. */

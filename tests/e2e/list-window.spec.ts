@@ -183,6 +183,26 @@ test.describe('window of the list', () => {
     expect([[20, 1000], [0, 1400]]).toContainEqual([left, width]);
   });
 
+  for (const slow of [20, 200]) {
+    test(`does not fight for a few pixels with a tiling window manager, after ${slow} ms`, async ({ desk }) => {
+      const list: Page = await desk.openList();
+      await list.locator('#gear').click();
+      await list.locator('#list-side').selectOption('right');
+      await expectList(desk, 1160, 240);
+      await desk.clickIcon();
+      await expectBrowser(desk, 0, 1400);
+      // Almost the places that the extension wants, but with a space of its own.
+      await desk.startTiler(10, slow, 1160, 6);
+      await desk.openList();
+      await desk.page('l').waitForTimeout(3000);
+      const work: number = await desk.tilerWork();
+      await desk.page('l').waitForTimeout(1500);
+      expect(await desk.tilerWork()).toBe(work);
+      expect(await desk.browserEdges()).toEqual([6, 1149]);
+      expect(await desk.listEdges()).toEqual([1165, 229]);
+    });
+  }
+
   test('closes with its browser', async ({ desk }) => {
     const list: Page = await desk.openList();
     const closed: Promise<unknown> = list.waitForEvent('close');

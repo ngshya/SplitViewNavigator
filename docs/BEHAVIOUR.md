@@ -32,7 +32,8 @@ changing it by hand does not change the setting.
 A tiling window manager also places the windows, and the two would go on undoing
 the work of each other. The extension gives up, until the list is opened again,
 when both windows are moved at once, or when what it placed is put back where it
-was twice in three seconds. From then on it does not touch the windows, not even
+was twice in three seconds, also by a few pixels: a manager may only want a small
+space around the windows. From then on it does not touch the windows, not even
 when the list closes. The starting width and the side are then up to the manager.
 
 Each browser window has its own list. The side panel is still there, in the
