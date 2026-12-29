@@ -144,18 +144,11 @@ header {
   padding-right: 27px;
 }
 
-#new-tab > span {
-  display: flex;
-  flex: 1;
-  gap: 7px;
-  min-width: 0;
-  padding-left: 7px;
-  overflow: hidden;
-  color: var(--faint);
-  white-space: nowrap;
+#new-tab .open:hover {
+  background: var(--hover);
 }
 
-#new-tab > span svg {
+#new-tab .open svg {
   flex: none;
   width: 16px;
   height: 16px;
@@ -293,7 +286,8 @@ button:focus-visible {
   text-align: center;
 }
 
-.title {
+.title,
+#new-tab .name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

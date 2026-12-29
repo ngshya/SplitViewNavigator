@@ -134,6 +134,15 @@ export class Desk {
     );
   }
 
+  /** From now on shows every new tab at once, as some other extensions do. */
+  public async showNewTabs(): Promise<void> {
+    await this.worker.evaluate((): void => {
+      chrome.tabs.onCreated.addListener((tab: chrome.tabs.Tab): void => {
+        void chrome.tabs.update(tab.id ?? -1, { active: true });
+      });
+    });
+  }
+
   public async isBrowserFocused(): Promise<boolean> {
     return this.worker.evaluate(
       async (windowId: number): Promise<boolean> => (await chrome.windows.get(windowId)).focused,

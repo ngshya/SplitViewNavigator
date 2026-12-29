@@ -3,6 +3,11 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.5.1
+
+- A click on "New tab" opens a new tab in the full window.
+- A new tab, or a link for the other pane, now enters the split view also when another extension or the browser shows every new tab at once. Before, it stayed in the full window.
+
 ## 0.5.0
 
 - New tab on a side: two buttons above the list open a new tab directly on the left or on the right of the split view. Without a split view, the page you are reading goes on the other side.

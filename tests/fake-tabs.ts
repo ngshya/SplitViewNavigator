@@ -17,6 +17,8 @@ type Call = string;
  */
 export class FakeTabs implements TabsApi {
   public canSplit: boolean = true;
+  /** Whether something else, such as another extension, shows every new tab at once. */
+  public showsNewTabs: boolean = false;
   public readonly calls: Call[] = [];
   /** Called before every change: a test can throw here, or alter the strip. */
   public beforeChange: (call: Call) => void = (): void => undefined;
@@ -83,6 +85,7 @@ export class FakeTabs implements TabsApi {
       };
       this.tabs.push(tab);
       this.relocate(tab, Math.min(Math.max(index, pinned), this.tabs.length - 1));
+      if (this.showsNewTabs) for (const t of this.tabs) t.active = t === tab;
     });
     return idOf(name);
   }

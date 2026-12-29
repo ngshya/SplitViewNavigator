@@ -27,8 +27,8 @@ Each tab has these controls:
 | ✕ | Closes the tab |
 | Drag | Changes the order. The two tabs of a split view move together |
 
-**New tab.** The line above the list opens a new tab directly on the left or on the
-right of the page you are reading.
+**New tab.** The line above the list opens a new tab: in the full window from its
+name, or directly on the left or on the right of the page you are reading.
 
 The field at the top searches titles and addresses. Esc empties it.
 

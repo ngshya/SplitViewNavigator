@@ -68,7 +68,7 @@ export function createExecutor(api: TabsApi, options: ExecutorOptions = {}): Exe
 
 /** Runs one action from start to end. */
 async function perform(api: TabsApi, action: Action): Promise<Result> {
-  const needsSplit: boolean = action.type === 'place' || action.type === 'openLink' || action.type === 'newTab';
+  const needsSplit: boolean = action.type === 'place' || action.type === 'openLink' || (action.type === 'newTab' && action.side !== null);
   if (needsSplit && !api.canSplit) return { ok: false, message: MESSAGES.noSplit };
   let before: Snapshot = [];
   try {
@@ -102,25 +102,35 @@ async function openLink(api: TabsApi, before: Snapshot, action: LinkAction): Pro
   const side: Side = sideOf(before, from) === 'right' ? 'left' : 'right';
   // Right after the split, where the old tab ends up when the two swap.
   const tabId: number = await api.create(action.url, Math.max(from.index, old?.index ?? from.index) + 1);
-  // The side buttons work on the split in view, so the tab must be in view.
-  if (!from.active) await api.activate(from.id);
-  await follow(api, await api.query(), { type: 'place', tabId, side });
+  await placeBeside(api, tabId, from.id, side);
   // Closing is the last step: a failure before it loses nothing.
   if (action.closeOld && old !== undefined && !old.pinned) await api.close(old.id);
 }
 
+/** Puts a tab that was just opened on one side of the split of another tab. */
+async function placeBeside(api: TabsApi, tabId: number, besideId: number, side: Side): Promise<void> {
+  // The side buttons work on the split in view. The other tab may be out of
+  // view, also because another extension showed the new one at once.
+  if (!find(await api.query(), besideId).active) await api.activate(besideId);
+  await follow(api, await api.query(), { type: 'place', tabId, side });
+}
+
 /**
- * Opens a new tab on one side. After a failure it is closed again: it is empty,
+ * Opens a new tab, on one side or in the full window. After a failure it is closed again: it is empty,
  * so nothing is lost.
  */
 async function openNewTab(api: TabsApi, before: Snapshot, action: NewTabAction): Promise<void> {
+  if (action.side === null) {
+    await api.activate(await api.create(null, before.length));
+    return;
+  }
   const active: TabInfo | undefined = before.find((t: TabInfo): boolean => t.active);
   if (active === undefined) return;
   // Right after the split, where the tab that goes out ends up.
   const index: number = Math.max(active.index, mateOf(before, active)?.index ?? active.index) + 1;
   const tabId: number = await api.create(null, index);
   try {
-    await follow(api, await api.query(), { type: 'place', tabId, side: action.side });
+    await placeBeside(api, tabId, active.id, action.side);
   } catch (error: unknown) {
     await api.close(tabId);
     throw error;
