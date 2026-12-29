@@ -36,6 +36,24 @@ At the end X is the active tab.
 The first click acts at once, without waiting for a second one. A double click
 on a side button acts once.
 
+## Links
+
+The entry **Open link in the other pane** is in the right-click menu of the links
+to web pages. The page with the link never moves.
+
+| Situation | What happens |
+|---|---|
+| No split | The page goes on the left, the link opens on the right |
+| Split, link in the left tab | The link takes the place of the right tab |
+| Split, link in the right tab | The link takes the place of the left tab |
+
+The old tab stays open right after the split, or is closed if the user chose so
+in the settings. Group and pinned state follow the rule of the side buttons,
+which always keep the old tab. Pinned tabs are never closed.
+
+Closing is the last step. If something fails before, the tabs are put back and
+the link stays open in a tab outside the split.
+
 ## Dragging
 
 - A tab of a split moves with its pair.
@@ -69,11 +87,16 @@ Tried in Chromium 159 on Linux. **Not tried in Brave yet.**
 | Does moving another tab past a pair keep the split? | Yes |
 | What does pinning one tab of a split do? | Dissolves the split |
 | What does grouping one tab of a split do? | Groups both |
+| What does "Open link in right view", of the browser itself, do? | The link takes the place of the page, which is no longer open in a tab. Our entry keeps it |
+
+The automatic tests send the event of the link menu, because they cannot click a
+menu of the system. The real menu was clicked by hand in Chromium 159 on Linux.
 
 Still to be tried by hand, in Brave and in Chrome:
 
 - [ ] `createSplit` and `unsplit` exist in Brave: the side buttons are enabled.
 - [ ] The icon opens the panel.
+- [ ] The entry in the menu of a link, with the panel open and closed.
 - [ ] The panel works in Brave with compact vertical tabs.
 - [ ] What left and right mean in Brave with a split one above the other.
 - [ ] Brave refuses the extension below Chromium 155.

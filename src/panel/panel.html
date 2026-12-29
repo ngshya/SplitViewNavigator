@@ -11,13 +11,24 @@
   <body>
     <header>
       <input id="search" type="search" placeholder="Search tabs" aria-label="Search tabs" autocomplete="off" spellcheck="false" />
-      <select id="theme" aria-label="Theme" title="Theme">
+      <button id="gear" type="button" popovertarget="settings" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="frame" d="M2 4.5h6m4 0h2M2 11.5h2m4 0h6" /><circle class="frame" cx="10" cy="4.5" r="2" /><circle class="frame" cx="6" cy="11.5" r="2" /></svg>
+      </button>
+    </header>
+    <section id="settings" popover aria-label="Settings">
+      <label for="theme">Theme</label>
+      <select id="theme">
         <option value="auto">Auto</option>
         <option value="light">Light</option>
         <option value="dark">Dark</option>
         <option value="black">Black</option>
       </select>
-    </header>
+      <label for="old-tab">When a link replaces a page</label>
+      <select id="old-tab">
+        <option value="keep">Keep the old tab</option>
+        <option value="close">Close the old tab</option>
+      </select>
+    </section>
     <p id="notice" hidden></p>
     <ul id="tabs" aria-label="Open tabs"></ul>
     <p id="empty" hidden>No tabs found.</p>

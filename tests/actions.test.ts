@@ -159,6 +159,37 @@ describe('reorder', () => {
   });
 });
 
+describe('link in the other pane', () => {
+  function link(from: string, closeOld: boolean = false): Action {
+    return { type: 'openLink', tabId: idOf(from), url: 'https://x.example/', closeOld };
+  }
+
+  it('opens on the right when there is no split', async () => {
+    expect(await after('a b* c', link('b'))).toBe('a b[ x*] c');
+    expect(await after('a* b[ c]', link('a', true))).toBe('a[ x*] b[ c]');
+  });
+
+  it('replaces the other tab, which stays right after the split', async () => {
+    expect(await after('a l*[ r] c', link('l'))).toBe('a l[ x*] r c');
+    expect(await after('a l[ r*] c', link('r'))).toBe('a x*[ r] l c');
+  });
+
+  it('starts from the tab of the link, also when it has no focus', async () => {
+    expect(await after('l*[ r] c', link('r'))).toBe('x*[ r] l c');
+    expect(await after('l[ r] c*', link('l'))).toBe('l[ x*] r c');
+  });
+
+  it('closes the other tab when asked', async () => {
+    expect(await after('l*[ r] c', link('l', true))).toBe('l[ x*] c');
+    expect(await after('l[ r*] c', link('r', true))).toBe('x*[ r] c');
+  });
+
+  it('takes the group and the pinned state of the split, and never closes a pinned tab', async () => {
+    expect(await after('l#1*[ r#1] c', link('l'))).toBe('l#1[ x#1*] r#1 c');
+    expect(await after('l^*[ r^] c', link('l', true))).toBe('l^[ x^*] r^ c');
+  });
+});
+
 describe('close', () => {
   it('closes the tab', async () => {
     expect(await after('a* b c', { type: 'close', tabId: idOf('b') })).toBe('a* c');

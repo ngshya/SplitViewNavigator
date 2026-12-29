@@ -14,8 +14,15 @@ Open the panel from the icon in the toolbar. Each tab has these controls:
 | Drag | Changes the order. The two tabs of a split view move together |
 
 The field at the top searches titles and addresses. Esc empties it.
-The menu beside it chooses the theme: Auto follows the browser, or Light, Dark and
-Black.
+
+**Links.** Right click on a link and choose **Open link in the other pane**. The
+page you are reading stays where it is, and the link opens beside it. This works
+also when the panel is closed.
+
+**Settings**, behind the button near the search:
+
+- *Theme*: Auto follows the browser, or Light, Dark and Black.
+- *When a link replaces a page*: keep the old tab open outside the split view, or close it. Pinned tabs are never closed.
 
 ## Install
 
@@ -32,9 +39,10 @@ extension.
 
 ## Privacy
 
-The extension collects nothing and has no server. It asks for two permissions:
-`tabs`, to read titles, addresses and icons, and `sidePanel`. It cannot read the
-content of the pages. The icons are loaded from the addresses that the sites
+The extension collects nothing and has no server. It asks for three
+permissions: `tabs`, to read titles, addresses and icons, `sidePanel`, and
+`contextMenus`, for the entry in the menu of the links. It cannot read the content
+of the pages. The icons are loaded from the addresses that the sites
 give, as the browser does, so a site may receive a request for its icon.
 
 ## Development

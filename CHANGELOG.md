@@ -3,6 +3,12 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.2.0
+
+- Right click on a link and choose "Open link in the other pane": the page stays where it is, and the link opens beside it. It works also when the panel is closed.
+- A new setting chooses what happens to the tab that the link replaces: keep it open, or close it.
+- The settings, with the theme, are behind the button near the search.
+
 ## 0.1.1
 
 - Nothing changes in the extension. The guide for contributors is now in `AGENTS.md`.

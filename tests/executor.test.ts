@@ -1,7 +1,7 @@
 /** Queue, retries and recovery. */
 import { describe, expect, it, vi } from 'vitest';
 import { createExecutor, type Executor } from '../src/core/executor';
-import type { Result } from '../src/core/types';
+import type { Result, TabInfo } from '../src/core/types';
 import { FakeTabs, idOf } from './fake-tabs';
 
 const X: number = idOf('x');
@@ -19,6 +19,20 @@ describe('queue', () => {
     ]);
     expect(results).toEqual([{ ok: true }, { ok: true }]);
     expect(tabs.toString()).toBe('y*[ x] r l');
+  });
+
+  it('shares its turn with the other pages of the extension', async () => {
+    const order: string[] = [];
+    const executor: Executor = createExecutor(new FakeTabs('a* x'), {
+      exclusive: async (task: () => Promise<Result>): Promise<Result> => {
+        order.push('enter');
+        const result: Result = await task();
+        order.push('leave');
+        return result;
+      },
+    });
+    await Promise.all([executor.run({ type: 'open', tabId: X }), executor.run({ type: 'open', tabId: X })]);
+    expect(order).toEqual(['enter', 'leave', 'enter', 'leave']);
   });
 
   it('continues after a failed action', async () => {
@@ -98,6 +112,15 @@ describe('recovery', () => {
     const result: Result = await createExecutor(tabs).run({ type: 'place', tabId: X, side: 'right' });
     expect(result).toEqual({ ok: false, message: 'The browser refused the change. The tabs are back as they were.' });
     expect(tabs.toString()).toBe(strip);
+  });
+
+  it.each(['createSplit', 'close'])('keeps the link and the old tab when %s fails', async (step) => {
+    const tabs: FakeTabs = new FakeTabs('l*[ r] c');
+    failOnce(tabs, step);
+    const url: string = 'https://x.example/';
+    expect((await createExecutor(tabs).run({ type: 'openLink', tabId: idOf('l'), url, closeOld: true })).ok).toBe(false);
+    expect((await tabs.query()).map((tab: TabInfo): string => tab.title).sort()).toEqual(['c', 'l', 'r', 'x']);
+    expect(tabs.toString()).toMatch(/l\*\[ r\]/);
   });
 
   it('survives a tab closed in the middle', async () => {

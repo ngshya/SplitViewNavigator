@@ -99,6 +99,21 @@ export class Desk {
     return page;
   }
 
+  /**
+   * Chooses the entry of the extension in the menu of a link. The menu belongs
+   * to the system, so the test sends the event that the browser would send.
+   */
+  public async openLink(from: string, to: string): Promise<void> {
+    await this.worker.evaluate(
+      async ([title, linkUrl, windowId]: [string, string, number]): Promise<void> => {
+        const tab = (await chrome.tabs.query({ windowId })).find((t) => t.title === title);
+        const event = chrome.contextMenus.onClicked as unknown as { dispatch: (info: object, tab: unknown) => void };
+        event.dispatch({ menuItemId: 'open-link', linkUrl }, tab);
+      },
+      [from, `${this.site}/${to}`, this.windowId] as [string, string, number],
+    );
+  }
+
   /** Changes a tab from outside the panel, as the native strip would. */
   public async native(name: string, change: 'activate' | 'close' | 'moveFirst'): Promise<void> {
     await this.worker.evaluate(

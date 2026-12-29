@@ -15,6 +15,11 @@ export function createChromeTabs(windowId: number): TabsApi {
     async query(): Promise<TabInfo[]> {
       return (await chrome.tabs.query({ windowId })).flatMap(toTabInfo);
     },
+    async create(url: string, index: number): Promise<number> {
+      const { id } = await chrome.tabs.create({ windowId, url, index, active: false });
+      if (id === undefined) throw new Error('The new tab has no id.');
+      return id;
+    },
     async move(tabId: number, index: number): Promise<void> {
       await chrome.tabs.move(tabId, { index });
     },

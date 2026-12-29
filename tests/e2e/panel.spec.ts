@@ -179,7 +179,8 @@ test.describe('theme', () => {
     await desk.setUp('a* b');
     const panel: Page = await desk.openPanel();
     const body: Locator = panel.locator('body');
-    const theme: Locator = panel.getByRole('combobox', { name: 'Theme' });
+    const theme: Locator = panel.getByLabel('Theme');
+    await panel.getByRole('button', { name: 'Settings' }).click();
     const [light, dark, black]: string[] = ['rgb(255, 255, 255)', 'rgb(30, 31, 34)', 'rgb(0, 0, 0)'];
 
     await expect(theme).toHaveValue('auto');
@@ -198,7 +199,42 @@ test.describe('theme', () => {
     await expect(body).toHaveCSS('background-color', black ?? '');
 
     await panel.reload();
+    await expect(theme).toBeHidden();
     await expect(theme).toHaveValue('black');
     await expect(body).toHaveCSS('background-color', black ?? '');
+  });
+});
+
+test.describe('link in the other pane', () => {
+  const cases: [string, string, string][] = [
+    ['a b*', 'b', 'a b[ x*]'],
+    ['a l*[ r] c', 'l', 'a l[ x*] r c'],
+    ['a l[ r*] c', 'r', 'a x*[ r] l c'],
+    ['l*[ r] c', 'r', 'x*[ r] l c'],
+    ['l#1*[ r#1] c', 'l', 'l#1[ x#1*] r#1 c'],
+    ['l^*[ r^] c', 'l', 'l^[ x^*] r^ c'],
+  ];
+  for (const [before, from, after] of cases) {
+    test(`from ${from} in ${before}`, async ({ desk }) => {
+      await desk.setUp(before);
+      await desk.openLink(from, 'x');
+      await expectStrip(desk, after);
+    });
+  }
+
+  test('closes the old tab when the user chose so, also later', async ({ desk }) => {
+    await desk.setUp('l*[ r] c');
+    const panel: Page = await desk.openPanel();
+    const oldTab: Locator = panel.getByLabel('When a link replaces a page');
+    await panel.getByRole('button', { name: 'Settings' }).click();
+    await expect(oldTab).toHaveValue('keep');
+    await oldTab.selectOption('Close the old tab');
+    await desk.openLink('l', 'x');
+    await expectStrip(desk, 'l[ x*] c');
+    await panel.reload();
+    await expect(oldTab).toHaveValue('close');
+    // The side buttons always keep it.
+    await side(panel, 'c', 'right').click();
+    await expectStrip(desk, 'l[ c*] x');
   });
 });
