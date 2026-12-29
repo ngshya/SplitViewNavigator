@@ -3,6 +3,12 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.5.0
+
+- New tab on a side: two buttons above the list open a new tab directly on the left or on the right of the split view. Without a split view, the page you are reading goes on the other side.
+- A new icon.
+- The extension now has a license, MIT, and a [privacy policy](https://github.com/ngshya/SplitViewNavigator/blob/main/PRIVACY.md).
+
 ## 0.4.0
 
 - The list no longer fights with a tiling window manager, such as AeroSpace: when another program places the windows, the extension leaves them there.

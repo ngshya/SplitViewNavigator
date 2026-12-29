@@ -44,6 +44,8 @@ window beside the browser or in the side panel, where one click puts a tab on ei
 | `tests/fake-tabs.ts` | An imitation of the tab strip, with a short notation |
 | `tests/e2e` | The panel in a real Chromium |
 | `scripts` | Build, package, release |
+| `docs/store`, `PRIVACY.md` | Texts and images for the Chrome Web Store. Update them when permissions, data or features change |
+| `docs/icon.svg`, `icon-small.svg` | The drawings of `public/icons`: the small one is for 16 pixels |
 
 [docs/BEHAVIOUR.md](docs/BEHAVIOUR.md) says what the extension does, case by
 case, and what the browser was seen to do. Read it before changing a rule.

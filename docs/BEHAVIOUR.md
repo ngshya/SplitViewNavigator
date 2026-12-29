@@ -34,7 +34,8 @@ the work of each other. The extension gives up, until the list is opened again,
 when both windows are moved at once, or when what it placed is put back where it
 was twice in three seconds, also by a few pixels: a manager may only want a small
 space around the windows. From then on it does not touch the windows, not even
-when the list closes. The starting width and the side are then up to the manager.
+when the list closes. The starting width and the side are then up to the manager:
+see [tiling window managers](TILING-WINDOW-MANAGERS.md).
 
 Each browser window has its own list. The side panel is still there, in the
 right-click menu of the icon.
@@ -57,6 +58,20 @@ split. The tab that goes out keeps its own and stands next to the split, because
 a group is one block: `l*[ r] c d x#1` becomes `l[ x*] r c d`.
 
 At the end X is the active tab.
+
+## New tab
+
+The line above the list has the two side buttons for a tab that is not open yet.
+
+| Situation | What happens |
+|---|---|
+| No split in view | The new tab opens on the chosen side, and the active tab stays on the other |
+| A split in view | The new tab takes the place of the tab on the chosen side, which stays open right after the split |
+
+It shows the page that the browser gives to the new tabs, and takes the group and
+the pinned state of the split. The browser gets the focus, to write an address. A
+double click opens one tab only. If the split cannot be made, the new tab is closed
+and the others are put back.
 
 ## Rows
 
@@ -153,5 +168,5 @@ Still to be tried by hand, in Brave and in Chrome:
 
 ## Left out of the first version
 
-Pin and mute, new tab button, multiple selection, right-click menu, moving a tab
+Pin and mute, new tab in the full window, multiple selection, right-click menu, moving a tab
 to a new window, keyboard shortcuts, entries in the menu of the native strip.

@@ -37,6 +37,15 @@
       <input id="list-width" type="number" min="100" max="800" step="10" />
     </section>
     <p id="notice" hidden></p>
+    <div id="new-tab">
+      <span aria-hidden="true"><svg viewBox="0 0 16 16"><path class="frame" d="M8 3v10M3 8h10" /></svg>New tab</span>
+      <button class="action left" type="button" title="New tab on the left" aria-label="New tab on the left">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect class="frame" x="1.5" y="2.5" width="13" height="11" rx="2" /><path class="half" d="M8 2.5H3.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2H8z" /></svg>
+      </button>
+      <button class="action right" type="button" title="New tab on the right" aria-label="New tab on the right">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect class="frame" x="1.5" y="2.5" width="13" height="11" rx="2" /><path class="half" d="M8 2.5h4.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8z" /></svg>
+      </button>
+    </div>
     <ul id="tabs" aria-label="Open tabs"></ul>
     <p id="empty" hidden>No tabs found.</p>
     <p id="message" role="status" hidden></p>

@@ -51,8 +51,14 @@ export interface LinkAction {
   readonly closeOld: boolean;
 }
 
+/** Open a new tab on one side of the visible split, or create the split. */
+export interface NewTabAction {
+  readonly type: 'newTab';
+  readonly side: Side;
+}
+
 /** Everything the user can ask for. */
-export type Action = TabAction | LinkAction;
+export type Action = TabAction | LinkAction | NewTabAction;
 
 /**
  * One elementary change of the tab strip.

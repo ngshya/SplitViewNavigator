@@ -205,6 +205,39 @@ test.describe('theme', () => {
   });
 });
 
+test.describe('new tab on a side', () => {
+  const cases: [string, 'left' | 'right', string][] = [
+    ['a b* c', 'left', 'a New Tab*[ b] c'],
+    ['a b* c', 'right', 'a b[ New Tab*] c'],
+    ['a l*[ r] c', 'left', 'a New Tab*[ r] l c'],
+    ['a l*[ r] c', 'right', 'a l[ New Tab*] r c'],
+    ['l#1*[ r#1] c', 'right', 'l#1[ New Tab#1*] r#1 c'],
+  ];
+  for (const [before, which, after] of cases) {
+    test(`on the ${which} in ${before}`, async ({ desk }) => {
+      await desk.setUp(before);
+      const panel: Page = await desk.openPanel();
+      await panel.getByRole('button', { name: `New tab on the ${which}` }).click();
+      await expectStrip(desk, after);
+    });
+  }
+
+  test('a double click opens one tab only', async ({ desk }) => {
+    await desk.setUp('a* b');
+    const panel: Page = await desk.openPanel();
+    await panel.getByRole('button', { name: 'New tab on the right' }).dblclick();
+    await expectStrip(desk, 'a[ New Tab*] b');
+  });
+
+  test('gives the focus to the browser, ready to write an address', async ({ desk }) => {
+    await desk.setUp('a* b');
+    const list: Page = await desk.openList();
+    await list.getByRole('button', { name: 'New tab on the right' }).click();
+    await expectStrip(desk, 'a[ New Tab*] b');
+    await expect.poll((): Promise<boolean> => desk.isBrowserFocused()).toBe(true);
+  });
+});
+
 test.describe('link in the other pane', () => {
   const cases: [string, string, string][] = [
     ['a b*', 'b', 'a b[ x*]'],

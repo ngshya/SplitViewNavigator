@@ -12,6 +12,8 @@ Every merge into `main` publishes a release. Nothing else does.
 If the release fails after the merge, nothing is published: run the workflow
 again, or repair it on `develop` with a new pull request.
 
+The Chrome Web Store is updated by hand: see [store/PUBLISHING.md](store/PUBLISHING.md).
+
 ## Settings on GitHub
 
 A ruleset on `main`, active and without bypass:

@@ -190,6 +190,29 @@ describe('link in the other pane', () => {
   });
 });
 
+describe('new tab on a side', () => {
+  function newTab(side: Side): Action {
+    return { type: 'newTab', side };
+  }
+
+  it('opens beside the active tab when there is no split in view', async () => {
+    expect(await after('a b* c', newTab('left'))).toBe('a n*[ b] c');
+    expect(await after('a b* c', newTab('right'))).toBe('a b[ n*] c');
+    expect(await after('a* l[ r]', newTab('right'))).toBe('a[ n*] l[ r]');
+  });
+
+  it('replaces the tab on that side, which stays right after the split', async () => {
+    expect(await after('a l*[ r] c', newTab('left'))).toBe('a n*[ r] l c');
+    expect(await after('a l*[ r] c', newTab('right'))).toBe('a l[ n*] r c');
+    expect(await after('a l[ r*] c', newTab('right'))).toBe('a l[ n*] r c');
+  });
+
+  it('takes the group and the pinned state of the split', async () => {
+    expect(await after('l#1*[ r#1] c', newTab('right'))).toBe('l#1[ n#1*] r#1 c');
+    expect(await after('a^* b', newTab('left'))).toBe('n^*[ a^] b');
+  });
+});
+
 describe('new tab opened by a page', () => {
   function replace(target: string): Action {
     return { type: 'replace', tabId: idOf('x'), targetId: idOf(target) };

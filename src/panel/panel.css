@@ -135,6 +135,32 @@ header {
   background: var(--alert);
 }
 
+/* Its buttons stand in the same columns as those of the rows. */
+#new-tab {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  margin: 4px 6px 0;
+  padding-right: 27px;
+}
+
+#new-tab > span {
+  display: flex;
+  flex: 1;
+  gap: 7px;
+  min-width: 0;
+  padding-left: 7px;
+  overflow: hidden;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+#new-tab > span svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
 #empty {
   margin: 0;
   padding: 14px;

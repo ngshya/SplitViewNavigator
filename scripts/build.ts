@@ -15,6 +15,7 @@ await build({
   target: 'chrome155',
 });
 cpSync(`${ROOT}public`, dist, { recursive: true });
+cpSync(`${ROOT}LICENSE`, `${dist}/LICENSE`);
 for (const file of ['panel.html', 'panel.css']) cpSync(`${ROOT}src/panel/${file}`, `${dist}/${file}`);
 
 const manifest: object = JSON.parse(readFileSync(`${dist}/manifest.json`, 'utf8')) as object;

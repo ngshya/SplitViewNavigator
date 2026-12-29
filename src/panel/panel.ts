@@ -9,7 +9,7 @@ import type { ListSide } from '../core/list-options';
 import { createRefresher, type Refresher } from '../core/refresher';
 import { rowsOf, type Row } from '../core/rows';
 import type { TabsApi } from '../core/tabs-api';
-import type { Action, Result, Snapshot, TabInfo } from '../core/types';
+import type { Action, Result, Side, Snapshot, TabInfo } from '../core/types';
 import { get } from './dom';
 import { enableDrag } from './drag';
 import { follow, type Follower } from './follow';
@@ -25,6 +25,7 @@ const MESSAGE_TIME: number = 5000;
 const search: HTMLInputElement = get(document, '#search', HTMLInputElement);
 const notice: HTMLElement = get(document, '#notice', HTMLElement);
 const empty: HTMLElement = get(document, '#empty', HTMLElement);
+const newTab: HTMLElement = get(document, '#new-tab', HTMLElement);
 const message: HTMLElement = get(document, '#message', HTMLElement);
 const listElement: HTMLUListElement = get(document, '#tabs', HTMLUListElement);
 
@@ -70,13 +71,15 @@ async function start(): Promise<void> {
     },
   });
 
+  /** Runs an action and says what went wrong. Returns whether it worked. */
+  async function perform(action: Action): Promise<boolean> {
+    const result: Result = await executor.run(action);
+    showMessage(result.ok ? null : result.message);
+    return result.ok;
+  }
+
   function run(action: Action): void {
-    executor
-      .run(action)
-      .then((result: Result): void => {
-        showMessage(result.ok ? null : result.message);
-      })
-      .catch(report);
+    perform(action).catch(report);
   }
 
   listElement.addEventListener('click', (event: MouseEvent): void => {
@@ -98,6 +101,20 @@ async function start(): Promise<void> {
     const tabId: number | null = tabIdOf(event.target);
     if (tabId !== null && actionOf(event) === null) run({ type: 'isolate', tabId });
   });
+
+  for (const side of ['left', 'right'] as const) {
+    const button: HTMLButtonElement = get(newTab, `.${side}`, HTMLButtonElement);
+    button.disabled = !api.canSplit;
+    button.addEventListener('click', (event: MouseEvent): void => {
+      // A double click must not open two tabs.
+      if (event.detail <= 1) openNewTab(side).catch(report);
+    });
+  }
+
+  /** Opens a new tab, and gives the focus to its window to write an address. */
+  async function openNewTab(side: Side): Promise<void> {
+    if (await perform({ type: 'newTab', side })) await chrome.windows.update(windowId, { focused: true });
+  }
 
   enableDrag(listElement, {
     tabs: (): Snapshot => tabs,
