@@ -48,5 +48,6 @@ npm run test:e2e   # the built extension in a real Chromium
 npm run build      # writes dist, to be loaded unpacked
 ```
 
-The browser tests need Chromium once: `npx playwright install chromium`.
+The browser tests need Chromium once: `npx playwright install chromium`. To use one
+that you already have, set `CHROMIUM_PATH`.
 How the code is organised and which rules it follows: [CLAUDE.md](CLAUDE.md).

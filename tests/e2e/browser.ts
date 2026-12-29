@@ -134,11 +134,18 @@ export const test = base.extend<{ desk: Desk }>({
     // Only the full Chromium loads extensions, also without a screen.
     const context: BrowserContext = await chromium.launchPersistentContext('', {
       channel: 'chromium',
+      // Lets the tests use a Chromium that is already on the machine.
+      ...(process.env['CHROMIUM_PATH'] === undefined ? {} : { executablePath: process.env['CHROMIUM_PATH'] }),
       headless: true,
       viewport: null,
       args: [`--disable-extensions-except=${DIST}`, `--load-extension=${DIST}`],
     });
-    const worker: Worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
+    const version: string = context.browser()?.version() ?? 'unknown';
+    const worker: Worker | null =
+      context.serviceWorkers()[0] ??
+      (await context.waitForEvent('serviceworker', { timeout: 10_000 }).catch((): null => null));
+    // An old browser ignores the extension without a word.
+    if (worker === null) throw new Error(`Chromium ${version} did not load the extension, which needs 155 or later.`);
     const windowId: number = await worker.evaluate(
       async (): Promise<number> => (await chrome.windows.getLastFocused()).id ?? -1,
     );

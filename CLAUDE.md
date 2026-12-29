@@ -64,6 +64,7 @@ case, and what the browser was seen to do. Read it before changing a rule.
 - The side depends on the order in the strip, not on the order of the ids given to `createSplit`.
 - A tab moved away from its group leaves it, and one moved inside a group joins it.
 - Rows must keep their element between two draws, or the browser does not report the double click.
+- Each version of Playwright brings its own Chromium. Below 155 the browser refuses the extension in silence, so check the version before changing Playwright.
 - Only the full Chromium loads extensions, not the headless shell: the tests use `channel: 'chromium'`.
 
 ## A change is finished when
