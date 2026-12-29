@@ -1,0 +1,64 @@
+/**
+ * Types shared by the whole extension. No browser object appears here, so the
+ * rules can be tested without one.
+ */
+
+/** Value of `splitViewId` and `groupId` when a tab has neither. */
+export const NONE: number = -1;
+
+/** One half of a split view. */
+export type Side = 'left' | 'right';
+
+/** The facts about a tab that the extension uses. */
+export interface TabInfo {
+  readonly id: number;
+  readonly index: number;
+  readonly title: string;
+  readonly url: string;
+  readonly favIconUrl: string | null;
+  readonly active: boolean;
+  readonly pinned: boolean;
+  /** Group of the tab, or {@link NONE}. */
+  readonly groupId: number;
+  /** Split of the tab, or {@link NONE}. */
+  readonly splitViewId: number;
+}
+
+/** All the tabs of one window, in the order of the tab strip. */
+export type Snapshot = readonly TabInfo[];
+
+/** What the user asks for. */
+export type Action =
+  /** Put a tab on one side of the visible split, or create the split. */
+  | { readonly type: 'place'; readonly tabId: number; readonly side: Side }
+  /** Show a tab. A tab in a split brings its split into view. */
+  | { readonly type: 'open'; readonly tabId: number }
+  /** Show a tab in the full window, dissolving its split. */
+  | { readonly type: 'isolate'; readonly tabId: number }
+  | { readonly type: 'close'; readonly tabId: number }
+  /** Move a tab, or its whole pair, before another tab. `null` is the end. */
+  | { readonly type: 'reorder'; readonly tabId: number; readonly beforeId: number | null };
+
+/**
+ * One elementary change of the tab strip.
+ *
+ * `align` and `moveNextTo` name tabs, not positions: the executor reads the
+ * positions right before the change, because earlier steps may have moved them.
+ */
+export type Step =
+  | { readonly type: 'unsplit'; readonly splitViewId: number }
+  /** Give a tab the pinned state and the group of another one. */
+  | { readonly type: 'align'; readonly tabId: number; readonly likeId: number }
+  | { readonly type: 'move'; readonly tabId: number; readonly index: number }
+  | {
+      readonly type: 'moveNextTo';
+      readonly tabId: number;
+      readonly anchorId: number;
+      readonly where: 'before' | 'after';
+    }
+  | { readonly type: 'createSplit'; readonly leftId: number; readonly rightId: number }
+  | { readonly type: 'activate'; readonly tabId: number }
+  | { readonly type: 'close'; readonly tabId: number };
+
+/** The outcome of an action. The message is meant for the user. */
+export type Result = { readonly ok: true } | { readonly ok: false; readonly message: string };
