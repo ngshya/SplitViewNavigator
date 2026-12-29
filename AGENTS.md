@@ -1,5 +1,74 @@
-# Guide for agents
+# SplitViewNavigator: guide for agents and contributors
 
-The instructions for this repository are in [CLAUDE.md](CLAUDE.md). Read that
-file before any change: it holds for every agent and contributor. Nothing is
-repeated here, so that the two cannot disagree.
+A Manifest V3 extension for Brave and Chrome: a side panel with the open tabs,
+where one click puts a tab on either side of the split view.
+
+## Branches
+
+- **`develop` is where all the work happens.** Commit there, or on a short branch opened from it.
+- **`main` holds only what has been released.** Never commit or push to it. It changes only through a pull request from `develop`, or from `hotfix/*` for an urgent repair, brought back into `develop` right after.
+- **Merging into `main` publishes a release by itself.** Do not open or merge that pull request, create tags or publish releases unless the owner has asked for it. See [docs/RELEASING.md](docs/RELEASING.md).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm ci` | Installs exactly what is in the lock file |
+| `npm run check` | Types, lint and tests of the rules, in a few seconds |
+| `npm run test:e2e` | The built extension in a real Chromium, in about 15 seconds |
+| `npm run build` | Writes `dist`, to be loaded unpacked |
+| `npm run package` | Writes the zip of the release |
+| `npm run release:check` | Tells whether the version can be released |
+
+## Map
+
+| File | Content |
+|---|---|
+| `src/core/planner.ts` | The rules: tabs + action → steps. Pure |
+| `src/core/executor.ts` | Runs the steps: queue, fresh data, retries |
+| `src/core/restore.ts` | Puts the tabs back when an action fails half way |
+| `src/core/rows.ts`, `refresher.ts` | What the list shows, and when it is drawn again |
+| `src/core/theme.ts`, `src/panel/theme.ts` | The themes, and the menu that chooses one |
+| `src/core/tabs-api.ts`, `types.ts` | The door to the tabs, and the shared types |
+| `src/browser/chrome-tabs.ts` | The real tabs. The only file of the panel that changes them |
+| `src/panel` | The page. `panel.ts` connects the parts, `list.ts` draws, `drag.ts` drags |
+| `src/background.ts` | Lets the icon open the panel |
+| `tests/fake-tabs.ts` | An imitation of the tab strip, with a short notation |
+| `tests/e2e` | The panel in a real Chromium |
+| `scripts` | Build, package, release |
+
+[docs/BEHAVIOUR.md](docs/BEHAVIOUR.md) says what the extension does, case by
+case, and what the browser was seen to do. Read it before changing a rule.
+
+## Rules
+
+1. Write the test first and see it fail. A rule goes in `src/core`, which never touches `chrome` or the page.
+2. When the behaviour changes, update `docs/BEHAVIOUR.md` in the same commit.
+3. `FakeTabs` must do what the browser does. When the two differ, fix the fake and add the case to `tests/e2e`.
+4. Explicit types everywhere. TSDoc on every module and exported function. Comments say why, not what.
+5. Interface, code, comments, documents and commits are in simple English.
+6. No dependency at run time. Think twice before one for development too.
+7. The same code runs in Brave and Chrome. What one of them lacks must be detected, and the rest must keep working.
+8. The version is only in `package.json`. What people will notice goes in `CHANGELOG.md`.
+9. Code, documents, commits, pull requests, comments and releases speak only of the change: what it does and why. Leave out credits, signatures, footers and session links of the tools used to write it, also when a tool adds them by default. Commits carry the name of the owner.
+
+## Security and privacy
+
+- Permissions are `tabs` and `sidePanel`. Adding one needs the owner's agreement. No access to sites, no content scripts, no requests to servers.
+- Titles come from the pages: write them only as text, never as HTML.
+- Actions of GitHub are pinned to a commit. Keep it so.
+- Nothing personal about the owner or the users goes into files, commits or pull requests.
+
+## Traps already met
+
+- Moving a tab of a split dissolves the split, even when both tabs move together. Dissolve, move, create again.
+- The side depends on the order in the strip, not on the order of the ids given to `createSplit`.
+- A tab moved away from its group leaves it, and one moved inside a group joins it.
+- Rows must keep their element between two draws, or the browser does not report the double click.
+- Each version of Playwright brings its own Chromium. Below 155 the browser refuses the extension in silence, so check the version before changing Playwright.
+- Only the full Chromium loads extensions, not the headless shell: the tests use `channel: 'chromium'`.
+
+## A change is finished when
+
+- `npm run check` and `npm run test:e2e` pass, and the documents say what is true now;
+- what could not be tried is said plainly, for example "not tried in Brave".

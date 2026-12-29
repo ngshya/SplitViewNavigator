@@ -50,4 +50,4 @@ npm run build      # writes dist, to be loaded unpacked
 
 The browser tests need Chromium once: `npx playwright install chromium`. To use one
 that you already have, set `CHROMIUM_PATH`.
-How the code is organised and which rules it follows: [CLAUDE.md](CLAUDE.md).
+How the code is organised and which rules it follows: [AGENTS.md](AGENTS.md).
