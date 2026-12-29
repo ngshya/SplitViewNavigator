@@ -6,6 +6,26 @@ the same cases.
 Notation, also used by the tests: `l*[ r] c x` is a strip with `l` and `r` in a
 split and `l` active. `^` is a pinned tab, `#1` a group. X is the tab clicked.
 
+## The window of the list
+
+The icon opens the list in a window of its own, because the side panel of the
+browser cannot be narrower than 360 pixels.
+
+| Situation | What happens |
+|---|---|
+| Click on the icon, browser of any size and place | The list goes on the left of the screen where the browser is, and the browser fills the rest |
+| Browser maximized or in full screen | The same. When the list closes it is again as it was |
+| Second click, or the list closed with its own button | The browser takes the place of the list. It does not go back to an earlier size |
+| The browser is moved or resized | The list goes beside it, with the same height, also in another screen |
+| No place on the left of the browser | The list stays in the screen and the browser becomes narrower |
+| The browser is maximized while the list is open | Both fill the screen again |
+| The list is resized | The browser adapts. The next list opens with that width; the first one has 240 pixels |
+| The list is moved | It goes back beside the browser |
+| The browser is closed | The list closes too |
+
+Each browser window has its own list. The side panel is still there, in the
+right-click menu of the icon.
+
 ## Side buttons
 
 | Case | Situation | What happens |
@@ -54,6 +74,16 @@ which always keep the old tab. Pinned tabs are never closed.
 Closing is the last step. If something fails before, the tabs are put back and
 the link stays open in a tab outside the split.
 
+## Tabs opened by a page
+
+Some links ask for a new tab, and so do some scripts. The browser shows that tab
+in the full window, over the split. The extension puts it in the pane of the page
+that opened it: `l*[ r] c` becomes `x*[ r] l c`.
+
+- The page that opened it always stays open, right after the split, whatever the setting for the links says: the user has not left it on purpose.
+- Outside a split nothing changes.
+- Tabs that the user opens on purpose are left alone: Ctrl+T, middle click, Ctrl+click, a duplicated tab. So are the small windows opened by a page.
+
 ## Dragging
 
 - A tab of a split moves with its pair.
@@ -87,6 +117,9 @@ Tried in Chromium 159 on Linux. **Not tried in Brave yet.**
 | Does moving another tab past a pair keep the split? | Yes |
 | What does pinning one tab of a split do? | Dissolves the split |
 | What does grouping one tab of a split do? | Groups both |
+| How can a tab opened by a page be told from the others? | It has an opener, it is active, and it has no address yet, not even a pending one |
+| How narrow can a window of the extension be? | It was opened at 60 pixels on Linux. Other systems may have a limit |
+| How narrow can the side panel be? | 360 pixels, also for an empty extension. The browser sets the limit and no extension can change it. The page itself works down to 120 |
 | What does "Open link in right view", of the browser itself, do? | The link takes the place of the page, which is no longer open in a tab. Our entry keeps it |
 
 The automatic tests send the event of the link menu, because they cannot click a
@@ -95,7 +128,8 @@ menu of the system. The real menu was clicked by hand in Chromium 159 on Linux.
 Still to be tried by hand, in Brave and in Chrome:
 
 - [ ] `createSplit` and `unsplit` exist in Brave: the side buttons are enabled.
-- [ ] The icon opens the panel.
+- [ ] The icon opens and closes the window of the list, on macOS and Windows too, from full screen and with more screens.
+- [ ] On macOS, one click is enough to use the list when the browser has the focus, and the other way round.
 - [ ] The entry in the menu of a link, with the panel open and closed.
 - [ ] The panel works in Brave with compact vertical tabs.
 - [ ] What left and right mean in Brave with a split one above the other.

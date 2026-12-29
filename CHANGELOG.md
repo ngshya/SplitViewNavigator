@@ -3,6 +3,11 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.3.0
+
+- The icon now opens the list in a narrow window on the left, and the browser fills the rest of the screen. A second click closes it and gives the place back. The list can be as narrow as you like, and follows the browser when you move it. The side panel is still in the right-click menu of the icon.
+- With a split view open, a link that asks for a new tab opens in the same side of the split view, instead of covering it. The page it came from stays open as a normal tab.
+
 ## 0.2.0
 
 - Right click on a link and choose "Open link in the other pane": the page stays where it is, and the link opens beside it. It works also when the panel is closed.

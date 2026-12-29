@@ -1,0 +1,133 @@
+import type { Page } from '@playwright/test';
+import { expect, row, test, type Desk } from './browser';
+
+/** Waits until a window has these edges: left and width. */
+async function expectBrowser(desk: Desk, left: number, width: number): Promise<void> {
+  await expect.poll((): Promise<number[]> => desk.browserEdges()).toEqual([left, width]);
+}
+
+async function expectList(desk: Desk, left: number, width: number): Promise<void> {
+  await expect.poll((): Promise<number[]> => desk.listEdges()).toEqual([left, width]);
+}
+
+/** Each of the two screens is 1400 pixels wide. */
+test.describe('window of the list', () => {
+  test.beforeEach(async ({ desk }) => {
+    await desk.setUp('l*[ r] c');
+    await desk.moveBrowser({ left: 20, top: 10, width: 1000, height: 500 });
+    await expectBrowser(desk, 20, 1000);
+  });
+
+  const places: [string, { left: number; top: number; width: number; height: number }, number][] = [
+    ['small in a corner', { left: 0, top: 0, width: 500, height: 400 }, 0],
+    ['small in the middle', { left: 450, top: 200, width: 520, height: 400 }, 0],
+    ['small in the opposite corner', { left: 880, top: 380, width: 520, height: 400 }, 0],
+    ['partly out on the left', { left: -200, top: 100, width: 800, height: 400 }, 0],
+    ['partly out on the bottom', { left: 100, top: 500, width: 800, height: 500 }, 0],
+    ['small in the second screen', { left: 2000, top: 200, width: 520, height: 400 }, 1400],
+    ['mostly in the second screen', { left: 1300, top: 100, width: 900, height: 400 }, 1400],
+  ];
+  for (const [name, bounds, screen] of places) {
+    test(`fills the screen with a browser that is ${name}`, async ({ desk }) => {
+      await desk.moveBrowser(bounds);
+      await desk.openList();
+      await expectBrowser(desk, screen + 240, 1160);
+      await expectList(desk, screen, 240);
+      await desk.clickIcon();
+      await expectBrowser(desk, screen, 1400);
+      expect(await desk.listCount()).toBe(0);
+    });
+  }
+
+  for (const state of ['maximized', 'fullscreen'] as const) {
+    test(`leaves the browser ${state} as it was`, async ({ desk }) => {
+      await desk.moveBrowser({ state });
+      await expect.poll((): Promise<string> => desk.browserState()).toBe(state);
+      await desk.openList();
+      await expectBrowser(desk, 240, 1160);
+      expect(await desk.browserState()).toBe('normal');
+      await desk.clickIcon();
+      await expect.poll((): Promise<string> => desk.browserState()).toBe(state);
+    });
+  }
+
+  test('makes room again when the user maximizes the browser', async ({ desk }) => {
+    await desk.openList();
+    await expectBrowser(desk, 240, 1160);
+    await desk.moveBrowser({ left: 500, width: 600 });
+    await expectList(desk, 260, 240);
+    await desk.moveBrowser({ state: 'maximized' });
+    await expectBrowser(desk, 240, 1160);
+    await expectList(desk, 0, 240);
+  });
+
+  test('works on the tabs of the browser beside it', async ({ desk }) => {
+    const list: Page = await desk.openList();
+    await expect(list.locator('.row')).toHaveCount(3);
+    await row(list, 'c').hover();
+    await row(list, 'c').locator('.right').click();
+    await expect.poll((): Promise<string> => desk.strip()).toBe('l[ c*] r');
+  });
+
+  test('gives the place back also when closed with its own button', async ({ desk }) => {
+    const list: Page = await desk.openList();
+    await expectBrowser(desk, 240, 1160);
+    await list.close();
+    await expectBrowser(desk, 0, 1400);
+  });
+
+  test('follows the browser, also for a move as small as the frame of a window', async ({ desk }) => {
+    await desk.openList();
+    await expectBrowser(desk, 240, 1160);
+    await desk.moveBrowser({ left: 400, width: 700 });
+    await expectList(desk, 160, 240);
+    await desk.moveBrowser({ left: 415 });
+    await expectList(desk, 175, 240);
+  });
+
+  test('follows the browser into the other screen and back', async ({ desk }) => {
+    await desk.openList();
+    await expectBrowser(desk, 240, 1160);
+    await desk.moveBrowser({ left: 1410, width: 900 });
+    await expectList(desk, 1400, 240);
+    await expectBrowser(desk, 1640, 670);
+    await desk.moveBrowser({ left: 300 });
+    await expectList(desk, 60, 240);
+  });
+
+  test('takes a new width, which moves the browser and is remembered', async ({ desk }) => {
+    await desk.openList();
+    await expectBrowser(desk, 240, 1160);
+    await desk.resizeList(150);
+    await expectBrowser(desk, 150, 1250);
+    await desk.clickIcon();
+    await expectBrowser(desk, 0, 1400);
+    await desk.openList();
+    await expectBrowser(desk, 150, 1250);
+  });
+
+  test('does not lose its place when opened and closed many times', async ({ desk }) => {
+    for (let i: number = 0; i < 4; i++) {
+      await desk.openList();
+      await expectBrowser(desk, 240, 1160);
+      await desk.clickIcon();
+      await expectBrowser(desk, 0, 1400);
+    }
+  });
+
+  test('closes at once with a second click made too early', async ({ desk }) => {
+    await desk.doubleClickIcon();
+    // Long enough for a late window to show.
+    await desk.page('l').waitForTimeout(1200);
+    expect(await desk.listCount()).toBe(0);
+    const [left = 0, width = 0]: number[] = await desk.browserEdges();
+    expect([[20, 1000], [0, 1400]]).toContainEqual([left, width]);
+  });
+
+  test('closes with its browser', async ({ desk }) => {
+    const list: Page = await desk.openList();
+    const closed: Promise<unknown> = list.waitForEvent('close');
+    await desk.closeBrowser();
+    await closed;
+  });
+});

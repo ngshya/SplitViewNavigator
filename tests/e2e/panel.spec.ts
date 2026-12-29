@@ -252,3 +252,27 @@ test.describe('link in the other pane', () => {
     await expectStrip(desk, 'l[ c*] x');
   });
 });
+
+test.describe('new tab opened by a page', () => {
+  const cases: [string, string, string][] = [
+    ['l*[ r] c', 'l', 'x*[ r] l c'],
+    ['l[ r*] c', 'r', 'l[ x*] r c'],
+    ['a* c', 'a', 'a x* c'],
+  ];
+  for (const [before, from, after] of cases) {
+    test(`takes the pane of ${from} in ${before}`, async ({ desk }) => {
+      await desk.setUp(before);
+      await desk.page(from).getByRole('link', { name: 'new' }).click();
+      await expectStrip(desk, after);
+    });
+  }
+
+  test('leaves alone a tab opened in the background', async ({ desk }) => {
+    await desk.setUp('l*[ r] c');
+    await desk.page('l').getByRole('link', { name: 'same' }).click({ button: 'middle' });
+    await expectStrip(desk, 'l*[ r] x c');
+    // Long enough for a wrong change to show.
+    await desk.page('l').waitForTimeout(400);
+    expect(await desk.strip()).toBe('l*[ r] x c');
+  });
+});

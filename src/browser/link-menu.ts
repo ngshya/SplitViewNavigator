@@ -2,12 +2,8 @@
  * The entry in the right-click menu of the links. One entry only: with two,
  * the browser would move them into a submenu.
  */
-import { createExecutor } from '../core/executor';
-import type { TabsApi } from '../core/tabs-api';
-import type { Result } from '../core/types';
-import { createChromeTabs } from './chrome-tabs';
 import { readOldTab } from './old-tab-store';
-import { inTurn } from './turns';
+import { runIn } from './run';
 
 /** Connects the entry. To be called each time the service worker starts. */
 export function connectLinkMenu(): void {
@@ -35,13 +31,8 @@ async function addEntry(): Promise<void> {
 }
 
 async function openLink(url: string, tabId: number, windowId: number): Promise<void> {
-  const api: TabsApi = createChromeTabs(windowId);
   const closeOld: boolean = (await readOldTab()) === 'close';
-  const result: Result = await createExecutor(api, {
-    exclusive: (task: () => Promise<Result>): Promise<Result> => inTurn('tabs', task),
-  }).run({ type: 'openLink', tabId, url, closeOld });
-  // There may be no panel to show the message.
-  if (!result.ok) report(result.message);
+  await runIn(windowId, { type: 'openLink', tabId, url, closeOld });
 }
 
 function report(error: unknown): void {
