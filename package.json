@@ -1,6 +1,6 @@
 {
   "name": "split-view-navigator",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "A tab panel that puts any tab on either side of the split view with one click.",
   "type": "module",
