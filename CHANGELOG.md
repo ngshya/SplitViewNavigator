@@ -3,6 +3,10 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.1.1
+
+- Nothing changes in the extension. The guide for contributors is now in `AGENTS.md`.
+
 ## 0.1.0
 
 - A side panel lists the open tabs of the window and follows every change.
