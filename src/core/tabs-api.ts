@@ -11,6 +11,8 @@ export interface TabsApi {
   readonly canSplit: boolean;
   /** Reads all the tabs, in the order of the strip. */
   query(): Promise<TabInfo[]>;
+  /** Opens a page in a new tab, without showing it, and returns its id. */
+  create(url: string, index: number): Promise<number>;
   /** Moves a tab. `index` is its final position. */
   move(tabId: number, index: number): Promise<void>;
   /** Adds a tab to a group. */

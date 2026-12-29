@@ -2,6 +2,7 @@
  * The panel: connects the page, the tabs of its window and the executor.
  */
 import { createChromeTabs, onTabsChange } from '../browser/chrome-tabs';
+import { inTurn } from '../browser/turns';
 import { createExecutor, type Executor } from '../core/executor';
 import { createRefresher, type Refresher } from '../core/refresher';
 import { rowsOf, type Row } from '../core/rows';
@@ -10,7 +11,7 @@ import type { Action, Result, Snapshot, TabInfo } from '../core/types';
 import { get } from './dom';
 import { enableDrag } from './drag';
 import { createTabList, tabIdOf, type TabList } from './list';
-import { connectTheme } from './theme';
+import { connectSettings } from './settings';
 
 /** Long enough to collect the events of one change, too short to notice. */
 const REFRESH_DELAY: number = 40;
@@ -58,6 +59,7 @@ async function start(): Promise<void> {
   }, REFRESH_DELAY);
 
   const executor: Executor = createExecutor(api, {
+    exclusive: (task: () => Promise<Result>): Promise<Result> => inTurn('tabs', task),
     onBusyChange: (busy: boolean): void => {
       if (busy) ownChange = true;
       refresher.hold(busy);
@@ -143,5 +145,5 @@ function report(error: unknown): void {
   showMessage('Something went wrong. Close the panel and open it again.');
 }
 
-connectTheme(get(document, '#theme', HTMLSelectElement));
+connectSettings(get(document, '#settings', HTMLElement), report);
 start().catch(report);

@@ -5,7 +5,7 @@
  * Names used below: X is the tab the user acted on, the "mate" is the other
  * tab of a split.
  */
-import { NONE, type Action, type Side, type Snapshot, type Step, type TabInfo } from './types';
+import { NONE, type Side, type Snapshot, type Step, type TabAction, type TabInfo } from './types';
 
 /**
  * Lists the changes for an action.
@@ -15,7 +15,7 @@ import { NONE, type Action, type Side, type Snapshot, type Step, type TabInfo } 
  * @returns The steps in order. Empty when there is nothing to do, for example
  * because the tab was closed in the meantime.
  */
-export function plan(tabs: Snapshot, action: Action): Step[] {
+export function plan(tabs: Snapshot, action: TabAction): Step[] {
   const tab: TabInfo | undefined = tabs.find((t: TabInfo): boolean => t.id === action.tabId);
   if (tab === undefined) return [];
   switch (action.type) {

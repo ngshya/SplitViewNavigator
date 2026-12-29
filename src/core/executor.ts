@@ -2,10 +2,10 @@
  * Runs the actions on the real tabs: one at a time, on fresh data, trying
  * again when the browser is busy and putting things back when it refuses.
  */
-import { plan } from './planner';
+import { mateOf, plan, sideOf } from './planner';
 import { restore } from './restore';
 import type { TabsApi } from './tabs-api';
-import { NONE, type Action, type Result, type Snapshot, type Step, type TabInfo } from './types';
+import { NONE, type Action, type LinkAction, type Result, type Side, type Snapshot, type Step, type TabAction, type TabInfo } from './types';
 
 /** Pause before trying again, in milliseconds. */
 const RETRY_DELAY: number = 50;
@@ -31,6 +31,8 @@ export interface Executor {
 export interface ExecutorOptions {
   /** Called with `true` when the queue starts and `false` when it is empty. */
   readonly onBusyChange?: (busy: boolean) => void;
+  /** Runs a task when no other page of the extension is changing the tabs. */
+  readonly exclusive?: (task: () => Promise<Result>) => Promise<Result>;
   /** Replaces the pause between attempts in the tests. */
   readonly wait?: (milliseconds: number) => Promise<void>;
 }
@@ -43,6 +45,8 @@ export interface ExecutorOptions {
  */
 export function createExecutor(api: TabsApi, options: ExecutorOptions = {}): Executor {
   const patient: TabsApi = withRetries(api, options.wait ?? pause);
+  const exclusive: NonNullable<ExecutorOptions['exclusive']> =
+    options.exclusive ?? ((task: () => Promise<Result>): Promise<Result> => task());
   let queue: Promise<unknown> = Promise.resolve();
   let waiting: number = 0;
 
@@ -51,7 +55,7 @@ export function createExecutor(api: TabsApi, options: ExecutorOptions = {}): Exe
       if (waiting++ === 0) options.onBusyChange?.(true);
       const result: Promise<Result> = queue.then(async (): Promise<Result> => {
         try {
-          return await perform(patient, action);
+          return await exclusive((): Promise<Result> => perform(patient, action));
         } finally {
           if (--waiting === 0) options.onBusyChange?.(false);
         }
@@ -64,18 +68,43 @@ export function createExecutor(api: TabsApi, options: ExecutorOptions = {}): Exe
 
 /** Runs one action from start to end. */
 async function perform(api: TabsApi, action: Action): Promise<Result> {
-  if (action.type === 'place' && !api.canSplit) return { ok: false, message: MESSAGES.noSplit };
+  if ((action.type === 'place' || action.type === 'openLink') && !api.canSplit) return { ok: false, message: MESSAGES.noSplit };
   let before: Snapshot = [];
   try {
     // Never trust what the panel shows: it can be a moment behind.
     before = await api.query();
-    for (const step of plan(before, action)) await execute(api, step);
+    if (action.type === 'openLink') await openLink(api, before, action);
+    else await follow(api, before, action);
     return { ok: true };
   } catch (error: unknown) {
     const restored: boolean = await restore(api, before);
     if (!restored) return { ok: false, message: MESSAGES.damaged };
     return { ok: false, message: isLocked(error) ? MESSAGES.busy : MESSAGES.restored };
   }
+}
+
+/** Plans an action and runs its steps. */
+async function follow(api: TabsApi, tabs: Snapshot, action: TabAction): Promise<void> {
+  for (const step of plan(tabs, action)) await execute(api, step);
+}
+
+/**
+ * Opens a link beside its tab. After a failure the new tab stays open outside
+ * the split, so that the link is not lost.
+ */
+async function openLink(api: TabsApi, before: Snapshot, action: LinkAction): Promise<void> {
+  const from: TabInfo | undefined = before.find((t: TabInfo): boolean => t.id === action.tabId);
+  if (from === undefined) return;
+  const old: TabInfo | undefined = mateOf(before, from);
+  // The tab with the link stays where it is. Alone, it goes on the left.
+  const side: Side = sideOf(before, from) === 'right' ? 'left' : 'right';
+  // Right after the split, where the old tab ends up when the two swap.
+  const tabId: number = await api.create(action.url, Math.max(from.index, old?.index ?? from.index) + 1);
+  // The side buttons work on the split in view, so the tab must be in view.
+  if (!from.active) await api.activate(from.id);
+  await follow(api, await api.query(), { type: 'place', tabId, side });
+  // Closing is the last step: a failure before it loses nothing.
+  if (action.closeOld && old !== undefined && !old.pinned) await api.close(old.id);
 }
 
 /** Runs one step, reading the tabs again when the step depends on positions. */
@@ -147,11 +176,10 @@ function pause(milliseconds: number): Promise<void> {
 
 /** Wraps the changes of an api so that each one waits for unlocked tabs. */
 function withRetries(api: TabsApi, wait: (milliseconds: number) => Promise<void>): TabsApi {
-  async function retry(change: () => Promise<void>): Promise<void> {
+  async function retry<T>(change: () => Promise<T>): Promise<T> {
     for (let attempt: number = 1; ; attempt++) {
       try {
-        await change();
-        return;
+        return await change();
       } catch (error: unknown) {
         if (!isLocked(error) || attempt === MAX_ATTEMPTS) throw error;
         await wait(RETRY_DELAY);
@@ -161,6 +189,7 @@ function withRetries(api: TabsApi, wait: (milliseconds: number) => Promise<void>
   return {
     canSplit: api.canSplit,
     query: (): Promise<TabInfo[]> => api.query(),
+    create: (url: string, index: number): Promise<number> => retry(() => api.create(url, index)),
     move: (id: number, index: number): Promise<void> => retry(() => api.move(id, index)),
     group: (id: number, groupId: number): Promise<void> => retry(() => api.group(id, groupId)),
     ungroup: (id: number): Promise<void> => retry(() => api.ungroup(id)),

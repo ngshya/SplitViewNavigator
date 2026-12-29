@@ -27,8 +27,8 @@ export interface TabInfo {
 /** All the tabs of one window, in the order of the tab strip. */
 export type Snapshot = readonly TabInfo[];
 
-/** What the user asks for. */
-export type Action =
+/** What the user asks for on a tab that exists. */
+export type TabAction =
   /** Put a tab on one side of the visible split, or create the split. */
   | { readonly type: 'place'; readonly tabId: number; readonly side: Side }
   /** Show a tab. A tab in a split brings its split into view. */
@@ -38,6 +38,19 @@ export type Action =
   | { readonly type: 'close'; readonly tabId: number }
   /** Move a tab, or its whole pair, before another tab. `null` is the end. */
   | { readonly type: 'reorder'; readonly tabId: number; readonly beforeId: number | null };
+
+/** Open a link beside the tab that contains it, in the place of its mate. */
+export interface LinkAction {
+  readonly type: 'openLink';
+  /** The tab with the link. */
+  readonly tabId: number;
+  readonly url: string;
+  /** Whether to close the tab that was there, instead of keeping it open. */
+  readonly closeOld: boolean;
+}
+
+/** Everything the user can ask for. */
+export type Action = TabAction | LinkAction;
 
 /**
  * One elementary change of the tab strip.

@@ -28,11 +28,14 @@ where one click puts a tab on either side of the split view.
 | `src/core/executor.ts` | Runs the steps: queue, fresh data, retries |
 | `src/core/restore.ts` | Puts the tabs back when an action fails half way |
 | `src/core/rows.ts`, `refresher.ts` | What the list shows, and when it is drawn again |
-| `src/core/theme.ts`, `src/panel/theme.ts` | The themes, and the menu that chooses one |
+| `src/core/theme.ts`, `old-tab.ts` | The values of the settings |
+| `src/panel/settings.ts`, `theme.ts`, `src/browser/old-tab-store.ts` | The settings: the box in the panel, and where they are saved |
 | `src/core/tabs-api.ts`, `types.ts` | The door to the tabs, and the shared types |
-| `src/browser/chrome-tabs.ts` | The real tabs. The only file of the panel that changes them |
+| `src/browser/chrome-tabs.ts` | The real tabs. The only file that changes them |
+| `src/browser/link-menu.ts` | The entry in the menu of the links |
+| `src/browser/turns.ts` | One change at a time among panels and service worker |
 | `src/panel` | The page. `panel.ts` connects the parts, `list.ts` draws, `drag.ts` drags |
-| `src/background.ts` | Lets the icon open the panel |
+| `src/background.ts` | Service worker: the icon and the menu of the links |
 | `tests/fake-tabs.ts` | An imitation of the tab strip, with a short notation |
 | `tests/e2e` | The panel in a real Chromium |
 | `scripts` | Build, package, release |
@@ -54,7 +57,7 @@ case, and what the browser was seen to do. Read it before changing a rule.
 
 ## Security and privacy
 
-- Permissions are `tabs` and `sidePanel`. Adding one needs the owner's agreement. No access to sites, no content scripts, no requests to servers.
+- Permissions are `tabs`, `sidePanel` and `contextMenus`. Adding one needs the owner's agreement. No access to sites, no content scripts, no requests to servers.
 - Titles come from the pages: write them only as text, never as HTML.
 - Actions of GitHub are pinned to a commit. Keep it so.
 - Nothing personal about the owner or the users goes into files, commits or pull requests.
@@ -66,6 +69,8 @@ case, and what the browser was seen to do. Read it before changing a rule.
 - A tab moved away from its group leaves it, and one moved inside a group joins it.
 - Rows must keep their element between two draws, or the browser does not report the double click.
 - Each version of Playwright brings its own Chromium. Below 155 the browser refuses the extension in silence, so check the version before changing Playwright.
+- The service worker cannot read `localStorage`. What it needs is in IndexedDB, because `chrome.storage` would be one more permission.
+- Two entries of an extension in a menu become a submenu. Keep one.
 - Only the full Chromium loads extensions, not the headless shell: the tests use `channel: 'chromium'`.
 
 ## A change is finished when

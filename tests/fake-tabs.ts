@@ -65,6 +65,28 @@ export class FakeTabs implements TabsApi {
     return Promise.resolve(this.tabs.map((tab: Mutable): TabInfo => ({ ...tab })));
   }
 
+  /** The name of the new tab is the first letter of the host. */
+  public async create(url: string, index: number): Promise<number> {
+    const name: string = new URL(url).host.charAt(0);
+    await this.change(`create(${name},${index})`, (): void => {
+      const pinned: number = this.tabs.filter((t: Mutable): boolean => t.pinned).length;
+      const tab: Mutable = {
+        id: idOf(name),
+        index: this.tabs.length,
+        title: name,
+        url,
+        favIconUrl: null,
+        active: false,
+        pinned: false,
+        groupId: NONE,
+        splitViewId: NONE,
+      };
+      this.tabs.push(tab);
+      this.relocate(tab, Math.min(Math.max(index, pinned), this.tabs.length - 1));
+    });
+    return idOf(name);
+  }
+
   public move(tabId: number, index: number): Promise<void> {
     return this.change(`move(${nameOf(tabId)},${index})`, (): void => {
       const tab: Mutable = this.get(tabId);

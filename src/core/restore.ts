@@ -81,7 +81,10 @@ async function restoreSplits(api: TabsApi, before: Snapshot): Promise<void> {
     if (right === undefined || right.index < left.index) continue;
     const now: Snapshot = await api.query();
     const tab: TabInfo | undefined = byId(now, left.id);
-    if (tab === undefined || byId(now, right.id) === undefined || mateOf(now, tab) !== undefined) continue;
+    const mate: TabInfo | undefined = byId(now, right.id);
+    if (tab === undefined || mate === undefined || mateOf(now, tab) !== undefined) continue;
+    // The order is right, but a tab opened in the meantime can be in between.
+    if (mate.index !== tab.index + 1) await api.move(mate.id, tab.index + 1);
     await api.createSplit(left.id, right.id);
   }
 }
