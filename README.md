@@ -1,1 +1,53 @@
 # SplitViewNavigator
+
+A tab panel for Brave and Chrome that puts any tab on either side of the split
+view with **one click**.
+
+Open the panel from the icon in the toolbar. Each tab has these controls:
+
+| Control | What it does |
+|---|---|
+| ◧ ◨ | Puts the tab on the left or on the right of the split view. The tab it replaces stays open. Without a split view, creates one with the active tab |
+| Click on the row | Opens the tab. If it belongs to a split view, brings the split view back |
+| Double click on the row | Dissolves the split view and opens the tab in the full window |
+| ✕ | Closes the tab |
+| Drag | Changes the order. The two tabs of a split view move together |
+
+The field at the top searches titles and addresses. Esc empties it.
+The menu beside it chooses the theme: Auto follows the browser, or Light, Dark and
+Black.
+
+## Install
+
+It needs a browser based on Chromium 155 or later (see `brave://version` or
+`chrome://version`).
+
+1. Download the zip from the [last release](https://github.com/ngshya/SplitViewNavigator/releases/latest) and unpack it in a folder that you will keep.
+2. Open `brave://extensions` or `chrome://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and pick the folder.
+4. Pin the icon to the toolbar and click it.
+
+To update, replace the content of the folder and press the reload arrow of the
+extension.
+
+## Privacy
+
+The extension collects nothing and has no server. It asks for two permissions:
+`tabs`, to read titles, addresses and icons, and `sidePanel`. It cannot read the
+content of the pages. The icons are loaded from the addresses that the sites
+give, as the browser does, so a site may receive a request for its icon.
+
+## Development
+
+Node.js 22.18 or later.
+
+```bash
+npm ci
+npm run check      # types, lint and rules, in a few seconds
+npm run test:e2e   # the built extension in a real Chromium
+npm run build      # writes dist, to be loaded unpacked
+```
+
+The browser tests need Chromium once: `npx playwright install chromium`. To use one
+that you already have, set `CHROMIUM_PATH`.
+How the code is organised and which rules it follows: [CLAUDE.md](CLAUDE.md).

@@ -1,0 +1,158 @@
+/**
+ * A real Chromium with the built extension, and a small local site.
+ *
+ * The strips are written as in `fake-tabs.ts` (`l*[ r] c x`), so the same
+ * expectations hold for the imitation and for the browser.
+ */
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { fileURLToPath } from 'node:url';
+import { test as base, chromium, type BrowserContext, type Locator, type Page, type Worker } from '@playwright/test';
+
+const DIST: string = fileURLToPath(new URL('../../dist', import.meta.url));
+
+export class Desk {
+  public constructor(
+    private readonly context: BrowserContext,
+    private readonly worker: Worker,
+    private readonly site: string,
+    private readonly windowId: number,
+  ) {}
+
+  /** Opens the tabs of a strip and removes the ones that were there. */
+  public async setUp(strip: string): Promise<void> {
+    await this.worker.evaluate(
+      async ([words, site, windowId]: [string[], string, number]): Promise<void> => {
+        const old: chrome.tabs.Tab[] = await chrome.tabs.query({ windowId });
+        const ids: number[] = [];
+        const groups: Map<string, number> = new Map();
+        for (const word of words) {
+          const url: string = `${site}/${word.charAt(0)}`;
+          const { id } = await chrome.tabs.create({ windowId, url, active: false, pinned: word.includes('^') });
+          if (id === undefined) throw new Error('No tab.');
+          ids.push(id);
+          // Wait for the title: every check below reads it.
+          while ((await chrome.tabs.get(id)).title !== word.charAt(0)) await new Promise((r) => setTimeout(r, 20));
+        }
+        await chrome.tabs.remove(old.flatMap((tab) => tab.id ?? []));
+        for (const [i, word] of words.entries()) {
+          const id: number = ids[i] ?? -1;
+          const group: string | undefined = /#\d+/.exec(word)?.[0];
+          if (group === undefined) continue;
+          const groupId: number | undefined = groups.get(group);
+          groups.set(group, await chrome.tabs.group(groupId === undefined ? { tabIds: [id] } : { tabIds: [id], groupId }));
+        }
+        for (const [i, word] of words.entries()) {
+          if (word.includes('[')) await chrome.tabs.createSplit([ids[i] ?? -1, ids[i + 1] ?? -1]);
+        }
+        for (const [i, word] of words.entries()) {
+          if (word.includes('*')) await chrome.tabs.update(ids[i] ?? -1, { active: true });
+        }
+      },
+      [strip.split(' '), this.site, this.windowId] as [string[], string, number],
+    );
+  }
+
+  /** Reads the strip from the browser. Groups are numbered as they appear. */
+  public async strip(): Promise<string> {
+    return this.worker.evaluate(async (windowId: number): Promise<string> => {
+      const tabs: chrome.tabs.Tab[] = await chrome.tabs.query({ windowId });
+      const groups: number[] = [];
+      return tabs
+        .map((tab, i): string => {
+          const split: number = tab.splitViewId ?? -1;
+          const bracket: string = split === -1 ? '' : tabs[i + 1]?.splitViewId === split ? '[' : ']';
+          if (tab.groupId !== -1 && !groups.includes(tab.groupId)) groups.push(tab.groupId);
+          const group: string = tab.groupId === -1 ? '' : `#${groups.indexOf(tab.groupId) + 1}`;
+          return `${tab.title ?? ''}${tab.pinned ? '^' : ''}${group}${tab.active ? '*' : ''}${bracket}`;
+        })
+        .join(' ');
+    }, this.windowId);
+  }
+
+  /**
+   * Opens the panel for the window of the tabs.
+   *
+   * It lives in a window of its own, because a test cannot click the toolbar,
+   * and is told that its window is the other one.
+   */
+  public async openPanel(options: { before?: () => void } = {}): Promise<Page> {
+    const url: string = await this.worker.evaluate((): string => chrome.runtime.getURL('panel.html'));
+    await this.context.addInitScript((windowId: number): void => {
+      if (location.protocol !== 'chrome-extension:') return;
+      chrome.windows.getCurrent = ((): Promise<object> => Promise.resolve({ id: windowId })) as never;
+    }, this.windowId);
+    if (options.before !== undefined) await this.context.addInitScript(options.before);
+    const opened: Promise<Page> = this.context.waitForEvent('page', (page: Page): boolean => page.url() === url);
+    await this.worker.evaluate(async (address: string): Promise<void> => {
+      await chrome.windows.create({ url: address, type: 'popup', width: 330, height: 520 });
+    }, url);
+    const panel: Page = await opened;
+    await panel.locator('.row').first().waitFor();
+    return panel;
+  }
+
+  /** The page that shows a tab. */
+  public page(name: string): Page {
+    const page: Page | undefined = this.context.pages().find((p: Page): boolean => p.url() === `${this.site}/${name}`);
+    if (page === undefined) throw new Error(`No page ${name}.`);
+    return page;
+  }
+
+  /** Changes a tab from outside the panel, as the native strip would. */
+  public async native(name: string, change: 'activate' | 'close' | 'moveFirst'): Promise<void> {
+    await this.worker.evaluate(
+      async ([title, what, windowId]: [string, string, number]): Promise<void> => {
+        const tab = (await chrome.tabs.query({ windowId })).find((t) => t.title === title);
+        if (tab?.id === undefined) throw new Error(`No tab ${title}.`);
+        if (what === 'activate') await chrome.tabs.update(tab.id, { active: true });
+        else if (what === 'close') await chrome.tabs.remove(tab.id);
+        else await chrome.tabs.move(tab.id, { index: 0 });
+      },
+      [name, change, this.windowId] as [string, string, number],
+    );
+  }
+}
+
+/** The row of a tab in the panel. */
+export function row(panel: Page, name: string): Locator {
+  return panel.locator('.row').filter({ has: panel.locator('.title').getByText(name, { exact: true }) });
+}
+
+export const test = base.extend<{ desk: Desk }>({
+  // eslint-disable-next-line no-empty-pattern -- Playwright wants a pattern here.
+  desk: async ({}, use): Promise<void> => {
+    const server: Server = createServer((request: IncomingMessage, response: ServerResponse): void => {
+      const name: string = (request.url ?? '/').slice(1);
+      response.setHeader('content-type', 'text/html');
+      response.end(name === 'favicon.ico' ? '' : `<title>${name}</title><h1>${name}</h1>`);
+    });
+    await new Promise<void>((done: () => void): void => {
+      server.listen(0, '127.0.0.1', done);
+    });
+    const site: string = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    // Only the full Chromium loads extensions, also without a screen.
+    const context: BrowserContext = await chromium.launchPersistentContext('', {
+      channel: 'chromium',
+      // Lets the tests use a Chromium that is already on the machine.
+      ...(process.env['CHROMIUM_PATH'] === undefined ? {} : { executablePath: process.env['CHROMIUM_PATH'] }),
+      headless: true,
+      viewport: null,
+      args: [`--disable-extensions-except=${DIST}`, `--load-extension=${DIST}`],
+    });
+    const version: string = context.browser()?.version() ?? 'unknown';
+    const worker: Worker | null =
+      context.serviceWorkers()[0] ??
+      (await context.waitForEvent('serviceworker', { timeout: 10_000 }).catch((): null => null));
+    // An old browser ignores the extension without a word.
+    if (worker === null) throw new Error(`Chromium ${version} did not load the extension, which needs 155 or later.`);
+    const windowId: number = await worker.evaluate(
+      async (): Promise<number> => (await chrome.windows.getLastFocused()).id ?? -1,
+    );
+    await use(new Desk(context, worker, site, windowId));
+    await context.close();
+    server.close();
+  },
+});
+
+export { expect } from '@playwright/test';

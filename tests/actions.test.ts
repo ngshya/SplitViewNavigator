@@ -1,0 +1,166 @@
+/**
+ * What each action does to the tab strip: planner and executor together,
+ * because a plan is right only if the strip ends up right.
+ */
+import { describe, expect, it } from 'vitest';
+import { createExecutor } from '../src/core/executor';
+import type { Action, Result, Side } from '../src/core/types';
+import { FakeTabs, idOf } from './fake-tabs';
+
+/** Runs one action on a strip and returns the strip that results. */
+async function after(strip: string, action: Action): Promise<string> {
+  const tabs: FakeTabs = new FakeTabs(strip);
+  const result: Result = await createExecutor(tabs).run(action);
+  expect(result).toEqual({ ok: true });
+  return tabs.toString();
+}
+
+function place(name: string, side: Side): Action {
+  return { type: 'place', tabId: idOf(name), side };
+}
+
+function reorder(name: string, before: string | null): Action {
+  return { type: 'reorder', tabId: idOf(name), beforeId: before === null ? null : idOf(before) };
+}
+
+describe('side buttons, no split in view (case A)', () => {
+  it.each<[string, Side, string, string]>([
+    ['after the active tab', 'right', 'a* b c x', 'a[ x*] b c'],
+    ['after the active tab', 'left', 'a* b c x', 'x*[ a] b c'],
+    ['before the active tab', 'right', 'x b c a*', 'b c a[ x*]'],
+    ['before the active tab', 'left', 'x b c a*', 'b c x*[ a]'],
+    ['right after the active tab', 'right', 'a* x', 'a[ x*]'],
+    ['right after the active tab', 'left', 'a* x', 'x*[ a]'],
+    ['right before the active tab', 'right', 'x a*', 'a[ x*]'],
+    ['right before the active tab', 'left', 'x a*', 'x*[ a]'],
+  ])('tab %s, %s', async (_where, side, strip, expected) => {
+    expect(await after(strip, place('x', side))).toBe(expected);
+  });
+
+  it('takes the group of the active tab', async () => {
+    expect(await after('a#1* b#1 c x', place('x', 'right'))).toBe('a#1[ x#1*] b#1 c');
+    expect(await after('a* b x#1 c#1', place('x', 'left'))).toBe('x*[ a] b c#1');
+  });
+
+  it('takes the pinned state of the active tab', async () => {
+    expect(await after('a^* b^ x', place('x', 'right'))).toBe('a^[ x^*] b^');
+    expect(await after('x^ b a*', place('x', 'right'))).toBe('b a[ x*]');
+    expect(await after('x^ a#1* b#1', place('x', 'right'))).toBe('a#1[ x#1*] b#1');
+  });
+});
+
+describe('side buttons, split in view (case B)', () => {
+  it.each<[string, Side, string, string]>([
+    ['after the split', 'right', 'l*[ r] c d x', 'l[ x*] c d r'],
+    ['after the split', 'left', 'l*[ r] c d x', 'x*[ r] c d l'],
+    ['before the split', 'right', 'x c d l[ r*]', 'r c d l[ x*]'],
+    ['before the split', 'left', 'x c d l[ r*]', 'l c d x*[ r]'],
+    ['right after the split', 'right', 'l*[ r] x', 'l[ x*] r'],
+    ['right after the split', 'left', 'l*[ r] x', 'x*[ r] l'],
+    ['right before the split', 'right', 'x l*[ r]', 'r l[ x*]'],
+    ['right before the split', 'left', 'x l*[ r]', 'l x*[ r]'],
+  ])('tab %s, %s: swaps the places', async (_where, side, strip, expected) => {
+    expect(await after(strip, place('x', side))).toBe(expected);
+  });
+
+  it('swaps the places inside one group', async () => {
+    expect(await after('l#1*[ r#1] c#1 x#1', place('x', 'right'))).toBe('l#1[ x#1*] c#1 r#1');
+  });
+
+  it('with different groups leaves the other tab next to the split', async () => {
+    expect(await after('l*[ r] c d x#1', place('x', 'right'))).toBe('l[ x*] r c d');
+    expect(await after('l*[ r] c d x#1', place('x', 'left'))).toBe('l x*[ r] c d');
+    expect(await after('l#1*[ r#1] c x', place('x', 'right'))).toBe('l#1[ x#1*] r#1 c');
+    expect(await after('l#1*[ r#1] c x', place('x', 'left'))).toBe('l#1 x#1*[ r#1] c');
+  });
+
+  it('with different pinned states leaves the other tab next to the split', async () => {
+    expect(await after('l^*[ r^] c x', place('x', 'right'))).toBe('l^[ x^*] r^ c');
+    expect(await after('x^ c l*[ r]', place('x', 'left'))).toBe('c l x*[ r]');
+  });
+});
+
+describe('side buttons, special tabs', () => {
+  it('does nothing for the side where the tab already is (case C)', async () => {
+    expect(await after('a l*[ r]', place('r', 'right'))).toBe('a l*[ r]');
+  });
+
+  it('swaps the sides for the opposite button (case C)', async () => {
+    expect(await after('a l*[ r] b', place('r', 'left'))).toBe('a r*[ l] b');
+    expect(await after('a l*[ r] b', place('l', 'right'))).toBe('a r[ l*] b');
+  });
+
+  it('does nothing for the active tab without a split (case D)', async () => {
+    expect(await after('a* b', place('a', 'right'))).toBe('a* b');
+  });
+
+  it('dissolves the hidden split of the tab first (case E)', async () => {
+    expect(await after('a* b x[ y]', place('x', 'right'))).toBe('a[ x*] b y');
+    expect(await after('l*[ r] x[ y]', place('x', 'right'))).toBe('l[ x*] r y');
+    expect(await after('l*[ r] y[ x]', place('x', 'left'))).toBe('x*[ r] y l');
+  });
+
+  it('leaves alone the other splits', async () => {
+    expect(await after('p[ q] l*[ r] s[ t] x', place('x', 'right'))).toBe('p[ q] l[ x*] s[ t] r');
+    expect(await after('x p[ q] l*[ r]', place('x', 'right'))).toBe('r p[ q] l[ x*]');
+  });
+});
+
+describe('row click and double click', () => {
+  it('opens a normal tab and keeps the splits', async () => {
+    expect(await after('a*[ b] c', { type: 'open', tabId: idOf('c') })).toBe('a[ b] c*');
+    expect(await after('a* c', { type: 'isolate', tabId: idOf('c') })).toBe('a c*');
+  });
+
+  it('brings a hidden split back into view', async () => {
+    expect(await after('a[ b] c*', { type: 'open', tabId: idOf('b') })).toBe('a[ b*] c');
+  });
+
+  it('moves only the focus in the visible split', async () => {
+    expect(await after('a*[ b] c', { type: 'open', tabId: idOf('b') })).toBe('a[ b*] c');
+  });
+
+  it('dissolves the split on a double click, visible or not', async () => {
+    expect(await after('a*[ b] c', { type: 'isolate', tabId: idOf('b') })).toBe('a b* c');
+    expect(await after('a[ b] c*', { type: 'isolate', tabId: idOf('a') })).toBe('a* b c');
+  });
+});
+
+describe('reorder', () => {
+  it('moves a tab forward, backward and to the end', async () => {
+    expect(await after('a* b c d', reorder('a', 'd'))).toBe('b c a* d');
+    expect(await after('a* b c d', reorder('d', 'b'))).toBe('a* d b c');
+    expect(await after('a* b c d', reorder('b', null))).toBe('a* c d b');
+  });
+
+  it('moves a whole pair, from either of its tabs', async () => {
+    expect(await after('a*[ b] c d', reorder('a', null))).toBe('c d a*[ b]');
+    expect(await after('a*[ b] c d', reorder('b', 'd'))).toBe('c a*[ b] d');
+    expect(await after('c d a[ b*]', reorder('b', 'c'))).toBe('a[ b*] c d');
+  });
+
+  it('never enters another pair', async () => {
+    expect(await after('a* b c[ d]', reorder('a', 'd'))).toBe('b a* c[ d]');
+  });
+
+  it('keeps pinned tabs first', async () => {
+    expect(await after('a^* b^ c d', reorder('d', 'a'))).toBe('a^* b^ d c');
+    expect(await after('a^* b^ c d', reorder('a', null))).toBe('b^ a^* c d');
+  });
+
+  it('keeps a pair together when it enters a group', async () => {
+    expect(await after('a*[ b] c#1 d#1', reorder('a', 'd'))).toBe('c#1 a#1*[ b#1] d#1');
+  });
+
+  it('does nothing when the place is the same', async () => {
+    const tabs: FakeTabs = new FakeTabs('a* b[ c] d');
+    for (const before of ['b', 'c', 'd']) await createExecutor(tabs).run(reorder('b', before));
+    expect(tabs.calls).toEqual([]);
+  });
+});
+
+describe('close', () => {
+  it('closes the tab', async () => {
+    expect(await after('a* b c', { type: 'close', tabId: idOf('b') })).toBe('a* c');
+  });
+});
