@@ -59,7 +59,7 @@ async function start(): Promise<void> {
   }, REFRESH_DELAY);
 
   const executor: Executor = createExecutor(api, {
-    exclusive: inTurn,
+    exclusive: (task: () => Promise<Result>): Promise<Result> => inTurn('tabs', task),
     onBusyChange: (busy: boolean): void => {
       if (busy) ownChange = true;
       refresher.hold(busy);

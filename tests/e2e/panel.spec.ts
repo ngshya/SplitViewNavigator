@@ -224,7 +224,21 @@ test.describe('link in the other pane', () => {
 
   test('closes the old tab when the user chose so, also later', async ({ desk }) => {
     await desk.setUp('l*[ r] c');
-    const panel: Page = await desk.openPanel();
+    // A slow disk: the link below is opened before the choice is saved.
+    const panel: Page = await desk.openPanel({
+      before: (): void => {
+        const open = Reflect.get(IDBFactory.prototype, 'open') as (...args: unknown[]) => IDBOpenDBRequest;
+        IDBFactory.prototype.open = function (...args: unknown[]): IDBOpenDBRequest {
+          const request: IDBOpenDBRequest = open.apply(this, args);
+          Object.defineProperty(request, 'onsuccess', {
+            set: (listener: () => void): void => {
+              request.addEventListener('success', () => setTimeout(listener, 300));
+            },
+          });
+          return request;
+        };
+      },
+    });
     const oldTab: Locator = panel.getByLabel('When a link replaces a page');
     await panel.getByRole('button', { name: 'Settings' }).click();
     await expect(oldTab).toHaveValue('keep');

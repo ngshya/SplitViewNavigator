@@ -37,7 +37,9 @@ async function addEntry(): Promise<void> {
 async function openLink(url: string, tabId: number, windowId: number): Promise<void> {
   const api: TabsApi = createChromeTabs(windowId);
   const closeOld: boolean = (await readOldTab()) === 'close';
-  const result: Result = await createExecutor(api, { exclusive: inTurn }).run({ type: 'openLink', tabId, url, closeOld });
+  const result: Result = await createExecutor(api, {
+    exclusive: (task: () => Promise<Result>): Promise<Result> => inTurn('tabs', task),
+  }).run({ type: 'openLink', tabId, url, closeOld });
   // There may be no panel to show the message.
   if (!result.ok) report(result.message);
 }
