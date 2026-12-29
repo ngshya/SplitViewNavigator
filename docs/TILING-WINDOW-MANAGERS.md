@@ -1,14 +1,29 @@
-# The list with AeroSpace
+# Tiling window managers
+
+The extension may interfere with a tiling window manager. Both want to place the
+windows: the extension puts the list beside the browser, and the manager gives
+every window a place of its own.
+
+To avoid a fight, the extension leaves the windows alone as soon as it notices that
+another program places them. So, with a manager:
+
+- the windows may move once or twice when the list opens, then they stop;
+- the starting width and the side in the settings may not hold, because the manager decides them;
+- when the list closes, it is the manager that gives its place back to the browser.
+
+If the windows go on moving, please open an issue with the name of the manager and
+the spaces it leaves around the windows. Only AeroSpace was tried. With another one,
+look for a way to give a fixed width to the window with the title
+`SplitViewNavigator`, or to leave it out of the tiling.
+
+## An example: AeroSpace
 
 [AeroSpace](https://github.com/nikitabobko/AeroSpace) is a tiling window manager
-for macOS. It decides the place and the width of every window, so the extension
-leaves the list to it, and the starting width in the settings does not hold: the
-list opens as wide as the browser.
+for macOS. It opens the list as wide as the browser. To open it always with the same
+width, let AeroSpace resize it. This was tried in Brave on macOS, and needs version
+0.4.0 or later of the extension.
 
-To open it always with the same width, let AeroSpace resize it. This was tried in
-Brave on macOS. It needs version 0.4.0 or later of the extension.
-
-## 1. The script
+### 1. The script
 
 Save it as `~/bin/splitview-list.sh`, or in another folder that is not emptied at
 restart, as `/tmp` is. `WIDTH` is the width in pixels.
@@ -41,7 +56,7 @@ done
 
 To try it, open the list and run `bash ~/bin/splitview-list.sh`.
 
-## 2. The rule
+### 2. The rule
 
 Add it to the configuration of AeroSpace, normally `~/.aerospace.toml`:
 
@@ -68,19 +83,19 @@ run = [
 
 Then run `aerospace reload-config`, and close and open the list.
 
-## 3. The settings of the extension
+### 3. The settings of the extension
 
 AeroSpace normally puts a new window on the right. Choose the same side and the same
 width in the settings of the extension, so that the windows move less when the
 list opens.
 
-## Good to know
+### Good to know
 
 - The rule starts for every new window of the browser. If the list is already open, it goes back to the width of the script.
 - The rule does not filter by title, because the title may come after the window. The script waits for it, up to about five seconds.
 - With a rule that sends the browser to a workspace, the list goes there too, also when the browser was moved to another one.
 
-## If it does not work
+### If it does not work
 
 | What happens | What to check |
 |---|---|
