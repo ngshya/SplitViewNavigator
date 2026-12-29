@@ -33,9 +33,11 @@ where one click puts a tab on either side of the split view.
 | `src/core/tabs-api.ts`, `types.ts` | The door to the tabs, and the shared types |
 | `src/browser/chrome-tabs.ts` | The real tabs. The only file that changes them |
 | `src/browser/link-menu.ts` | The entry in the menu of the links |
+| `src/browser/page-tabs.ts`, `src/core/page-tab.ts` | Keeps in the split the tabs that its pages open |
+| `src/browser/run.ts` | Runs an action from the service worker |
 | `src/browser/turns.ts` | One change at a time among panels and service worker |
 | `src/panel` | The page. `panel.ts` connects the parts, `list.ts` draws, `drag.ts` drags |
-| `src/background.ts` | Service worker: the icon and the menu of the links |
+| `src/background.ts` | Service worker: what works also when the panel is closed |
 | `tests/fake-tabs.ts` | An imitation of the tab strip, with a short notation |
 | `tests/e2e` | The panel in a real Chromium |
 | `scripts` | Build, package, release |

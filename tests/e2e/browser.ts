@@ -140,7 +140,7 @@ export const test = base.extend<{ desk: Desk }>({
     const server: Server = createServer((request: IncomingMessage, response: ServerResponse): void => {
       const name: string = (request.url ?? '/').slice(1);
       response.setHeader('content-type', 'text/html');
-      response.end(name === 'favicon.ico' ? '' : `<title>${name}</title><h1>${name}</h1>`);
+      response.end(name === 'favicon.ico' ? '' : `<title>${name}</title><h1>${name}</h1><a href="/x">same</a> <a href="/x" target="_blank">new</a>`);
     });
     await new Promise<void>((done: () => void): void => {
       server.listen(0, '127.0.0.1', done);

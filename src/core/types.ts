@@ -31,6 +31,8 @@ export type Snapshot = readonly TabInfo[];
 export type TabAction =
   /** Put a tab on one side of the visible split, or create the split. */
   | { readonly type: 'place'; readonly tabId: number; readonly side: Side }
+  /** Put a tab in the pane of another one, if that one is in a split. */
+  | { readonly type: 'replace'; readonly tabId: number; readonly targetId: number }
   /** Show a tab. A tab in a split brings its split into view. */
   | { readonly type: 'open'; readonly tabId: number }
   /** Show a tab in the full window, dissolving its split. */

@@ -19,6 +19,9 @@ The field at the top searches titles and addresses. Esc empties it.
 page you are reading stays where it is, and the link opens beside it. This works
 also when the panel is closed.
 
+A link that asks for a new tab opens in the same side of the split view, instead
+of covering it. The page it came from stays open as a normal tab.
+
 **Settings**, behind the button near the search:
 
 - *Theme*: Auto follows the browser, or Light, Dark and Black.

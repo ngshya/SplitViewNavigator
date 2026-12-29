@@ -3,6 +3,10 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.3.0
+
+- With a split view open, a link that asks for a new tab opens in the same side of the split view, instead of covering it. The page it came from stays open as a normal tab.
+
 ## 0.2.0
 
 - Right click on a link and choose "Open link in the other pane": the page stays where it is, and the link opens beside it. It works also when the panel is closed.

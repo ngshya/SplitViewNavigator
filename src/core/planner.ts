@@ -21,6 +21,8 @@ export function plan(tabs: Snapshot, action: TabAction): Step[] {
   switch (action.type) {
     case 'place':
       return planPlace(tabs, tab, action.side);
+    case 'replace':
+      return planReplace(tabs, tab, action.targetId);
     case 'open':
       return [{ type: 'activate', tabId: tab.id }];
     case 'isolate':
@@ -113,16 +115,28 @@ function planPlace(tabs: Snapshot, x: TabInfo, side: Side): Step[] {
   // Case B: X takes the place of one of the two tabs.
   const activeSide: Side | null = sideOf(tabs, active);
   const [out, stay]: [TabInfo, TabInfo] = activeSide === side ? [active, activeMate] : [activeMate, active];
-  leave.push(...unsplit(out));
+  return [...leave, ...takePlace(x, out, stay, side)];
+}
+
+/** Puts X in the pane of a tab. Outside a split there is no pane to take. */
+function planReplace(tabs: Snapshot, x: TabInfo, targetId: number): Step[] {
+  const out: TabInfo | undefined = tabs.find((t: TabInfo): boolean => t.id === targetId);
+  const stay: TabInfo | undefined = out && mateOf(tabs, out);
+  if (out === undefined || stay === undefined || x === out || x === stay) return [];
+  return [...unsplit(x), ...takePlace(x, out, stay, out.index < stay.index ? 'left' : 'right')];
+}
+
+/** X takes the place of one tab of a split, beside the one that stays. */
+function takePlace(x: TabInfo, out: TabInfo, stay: TabInfo, side: Side): Step[] {
   if (x.pinned !== out.pinned || x.groupId !== out.groupId) {
     // A group is one block, so a swap is impossible. X enters between the two,
     // and the tab that goes out ends up right next to the split.
-    return [...leave, ...joinBeside(x, stay, side)];
+    return [...unsplit(out), ...joinBeside(x, stay, side)];
   }
   // Swap. Both positions come from before any change, and `move` takes final
   // positions, so the same two moves are right in every direction.
   return [
-    ...leave,
+    ...unsplit(out),
     { type: 'move', tabId: x.id, index: out.index },
     { type: 'move', tabId: out.id, index: x.index },
     ...join(x, stay, side),

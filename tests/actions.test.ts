@@ -190,6 +190,30 @@ describe('link in the other pane', () => {
   });
 });
 
+describe('new tab opened by a page', () => {
+  function replace(target: string): Action {
+    return { type: 'replace', tabId: idOf('x'), targetId: idOf(target) };
+  }
+
+  it('takes the pane of its page, which stays open after the split', async () => {
+    expect(await after('a l[ r] x* c', replace('l'))).toBe('a x*[ r] l c');
+    expect(await after('a l[ r] x* c', replace('r'))).toBe('a l[ x*] r c');
+  });
+
+  it('takes the group and the pinned state of the split', async () => {
+    expect(await after('l#1[ r#1] x* c', replace('r'))).toBe('l#1[ x#1*] r#1 c');
+    expect(await after('l^[ r^] x* c', replace('l'))).toBe('l^ x^*[ r^] c');
+  });
+
+  it('stays in the full window when its page was not in a split', async () => {
+    expect(await after('a x* l[ r]', replace('a'))).toBe('a x* l[ r]');
+  });
+
+  it('does nothing when its page is in another window or closed', async () => {
+    expect(await after('l[ r] x*', replace('z'))).toBe('l[ r] x*');
+  });
+});
+
 describe('close', () => {
   it('closes the tab', async () => {
     expect(await after('a* b c', { type: 'close', tabId: idOf('b') })).toBe('a* c');

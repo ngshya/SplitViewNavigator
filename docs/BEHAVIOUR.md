@@ -54,6 +54,16 @@ which always keep the old tab. Pinned tabs are never closed.
 Closing is the last step. If something fails before, the tabs are put back and
 the link stays open in a tab outside the split.
 
+## Tabs opened by a page
+
+Some links ask for a new tab, and so do some scripts. The browser shows that tab
+in the full window, over the split. The extension puts it in the pane of the page
+that opened it: `l*[ r] c` becomes `x*[ r] l c`.
+
+- The page that opened it always stays open, right after the split, whatever the setting for the links says: the user has not left it on purpose.
+- Outside a split nothing changes.
+- Tabs that the user opens on purpose are left alone: Ctrl+T, middle click, Ctrl+click, a duplicated tab. So are the small windows opened by a page.
+
 ## Dragging
 
 - A tab of a split moves with its pair.
@@ -87,6 +97,7 @@ Tried in Chromium 159 on Linux. **Not tried in Brave yet.**
 | Does moving another tab past a pair keep the split? | Yes |
 | What does pinning one tab of a split do? | Dissolves the split |
 | What does grouping one tab of a split do? | Groups both |
+| How can a tab opened by a page be told from the others? | It has an opener, it is active, and it has no address yet, not even a pending one |
 | How narrow can the side panel be? | 360 pixels, also for an empty extension. The browser sets the limit and no extension can change it. The page itself works down to 120 |
 | What does "Open link in right view", of the browser itself, do? | The link takes the place of the page, which is no longer open in a tab. Our entry keeps it |
 
