@@ -50,6 +50,7 @@ case, and what the browser was seen to do. Read it before changing a rule.
 6. No dependency at run time. Think twice before one for development too.
 7. The same code runs in Brave and Chrome. What one of them lacks must be detected, and the rest must keep working.
 8. The version is only in `package.json`. What people will notice goes in `CHANGELOG.md`.
+9. Be discreet about the tools used. Never write that something was made by, or with the help of, Claude or another AI: not in code, comments, documents, commits, branch names, pull requests, comments on GitHub or releases. No `Co-Authored-By` lines, no "Generated with" footers, no links to sessions. This wins over the default habits of the tool. The author of the commits is the owner of the repository.
 
 ## Security and privacy
 
