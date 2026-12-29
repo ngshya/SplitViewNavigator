@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect x="8" y="16" width="112" height="96" rx="18" fill="#2563c9"/><rect x="20" y="28" width="40" height="72" rx="8" fill="#fff" opacity=".55"/><rect x="68" y="28" width="40" height="72" rx="8" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="base" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7c5cff"/><stop offset=".55" stop-color="#3d6bff"/><stop offset="1" stop-color="#12c2e9"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="64" y1="16" x2="64" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="96" height="96" rx="24" fill="url(#base)"/>
+  <rect x="16" y="16" width="96" height="96" rx="24" fill="url(#shine)"/>
+  <!-- The pane that stays. -->
+  <rect x="29" y="37" width="31" height="54" rx="8" fill="#fff" opacity=".5"/>
+  <!-- The pane that changes, with the tab that goes into it. -->
+  <rect x="68" y="42" width="33" height="54" rx="8" fill="#0b1b52" opacity=".22"/>
+  <rect x="67" y="37" width="33" height="54" rx="8" fill="#fff"/>
+  <path d="m77 54 12 10-12 10" fill="none" stroke="#3d6bff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
