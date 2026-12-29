@@ -87,6 +87,7 @@ Tried in Chromium 159 on Linux. **Not tried in Brave yet.**
 | Does moving another tab past a pair keep the split? | Yes |
 | What does pinning one tab of a split do? | Dissolves the split |
 | What does grouping one tab of a split do? | Groups both |
+| How narrow can the side panel be? | 360 pixels, also for an empty extension. The browser sets the limit and no extension can change it. The page itself works down to 120 |
 | What does "Open link in right view", of the browser itself, do? | The link takes the place of the page, which is no longer open in a tab. Our entry keeps it |
 
 The automatic tests send the event of the link menu, because they cannot click a
