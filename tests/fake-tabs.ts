@@ -65,16 +65,16 @@ export class FakeTabs implements TabsApi {
     return Promise.resolve(this.tabs.map((tab: Mutable): TabInfo => ({ ...tab })));
   }
 
-  /** The name of the new tab is the first letter of the host. */
-  public async create(url: string, index: number): Promise<number> {
-    const name: string = new URL(url).host.charAt(0);
+  /** The name of the new tab is the first letter of the host, or `n` for the page of the new tabs. */
+  public async create(url: string | null, index: number): Promise<number> {
+    const name: string = url === null ? 'n' : new URL(url).host.charAt(0);
     await this.change(`create(${name},${index})`, (): void => {
       const pinned: number = this.tabs.filter((t: Mutable): boolean => t.pinned).length;
       const tab: Mutable = {
         id: idOf(name),
         index: this.tabs.length,
         title: name,
-        url,
+        url: url ?? 'chrome://newtab/',
         favIconUrl: null,
         active: false,
         pinned: false,

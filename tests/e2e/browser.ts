@@ -134,6 +134,13 @@ export class Desk {
     );
   }
 
+  public async isBrowserFocused(): Promise<boolean> {
+    return this.worker.evaluate(
+      async (windowId: number): Promise<boolean> => (await chrome.windows.get(windowId)).focused,
+      this.windowId,
+    );
+  }
+
   public async browserState(): Promise<string> {
     return this.worker.evaluate(
       async (windowId: number): Promise<string> => (await chrome.windows.get(windowId)).state ?? '',

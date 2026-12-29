@@ -5,7 +5,7 @@
 import { mateOf, plan, sideOf } from './planner';
 import { restore } from './restore';
 import type { TabsApi } from './tabs-api';
-import { NONE, type Action, type LinkAction, type Result, type Side, type Snapshot, type Step, type TabAction, type TabInfo } from './types';
+import { NONE, type Action, type LinkAction, type NewTabAction, type Result, type Side, type Snapshot, type Step, type TabAction, type TabInfo } from './types';
 
 /** Pause before trying again, in milliseconds. */
 const RETRY_DELAY: number = 50;
@@ -68,12 +68,14 @@ export function createExecutor(api: TabsApi, options: ExecutorOptions = {}): Exe
 
 /** Runs one action from start to end. */
 async function perform(api: TabsApi, action: Action): Promise<Result> {
-  if ((action.type === 'place' || action.type === 'openLink') && !api.canSplit) return { ok: false, message: MESSAGES.noSplit };
+  const needsSplit: boolean = action.type === 'place' || action.type === 'openLink' || action.type === 'newTab';
+  if (needsSplit && !api.canSplit) return { ok: false, message: MESSAGES.noSplit };
   let before: Snapshot = [];
   try {
     // Never trust what the panel shows: it can be a moment behind.
     before = await api.query();
     if (action.type === 'openLink') await openLink(api, before, action);
+    else if (action.type === 'newTab') await openNewTab(api, before, action);
     else await follow(api, before, action);
     return { ok: true };
   } catch (error: unknown) {
@@ -105,6 +107,24 @@ async function openLink(api: TabsApi, before: Snapshot, action: LinkAction): Pro
   await follow(api, await api.query(), { type: 'place', tabId, side });
   // Closing is the last step: a failure before it loses nothing.
   if (action.closeOld && old !== undefined && !old.pinned) await api.close(old.id);
+}
+
+/**
+ * Opens a new tab on one side. After a failure it is closed again: it is empty,
+ * so nothing is lost.
+ */
+async function openNewTab(api: TabsApi, before: Snapshot, action: NewTabAction): Promise<void> {
+  const active: TabInfo | undefined = before.find((t: TabInfo): boolean => t.active);
+  if (active === undefined) return;
+  // Right after the split, where the tab that goes out ends up.
+  const index: number = Math.max(active.index, mateOf(before, active)?.index ?? active.index) + 1;
+  const tabId: number = await api.create(null, index);
+  try {
+    await follow(api, await api.query(), { type: 'place', tabId, side: action.side });
+  } catch (error: unknown) {
+    await api.close(tabId);
+    throw error;
+  }
 }
 
 /** Runs one step, reading the tabs again when the step depends on positions. */
@@ -189,7 +209,7 @@ function withRetries(api: TabsApi, wait: (milliseconds: number) => Promise<void>
   return {
     canSplit: api.canSplit,
     query: (): Promise<TabInfo[]> => api.query(),
-    create: (url: string, index: number): Promise<number> => retry(() => api.create(url, index)),
+    create: (url: string | null, index: number): Promise<number> => retry(() => api.create(url, index)),
     move: (id: number, index: number): Promise<void> => retry(() => api.move(id, index)),
     group: (id: number, groupId: number): Promise<void> => retry(() => api.group(id, groupId)),
     ungroup: (id: number): Promise<void> => retry(() => api.ungroup(id)),

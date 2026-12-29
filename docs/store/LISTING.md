@@ -21,6 +21,7 @@ Split view is great until you want to change one of the two pages. SplitViewNavi
 WHAT YOU CAN DO
 • Put any tab on either side of the split view. The tab it replaces stays open.
 • Start a split view from the list, with the tab you are reading.
+• Open a new tab directly on the left or on the right.
 • Right click on a link and open it in the other pane, without losing your place.
 • Go back to a split view with one click, or leave it with a double click.
 • Search the tabs by title or address, drag them in the order you like, close them.

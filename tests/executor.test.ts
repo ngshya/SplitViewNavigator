@@ -160,3 +160,25 @@ describe('browser without the split functions', () => {
     expect((await createExecutor(tabs).run({ type: 'open', tabId: X })).ok).toBe(true);
   });
 });
+
+describe('new tab on a side', () => {
+  it('is closed when it cannot enter the split, and the tabs are put back', async () => {
+    const tabs: FakeTabs = new FakeTabs('a l*[ r] c');
+    let refused: boolean = false;
+    tabs.beforeChange = (call: string): void => {
+      if (refused || !call.startsWith('createSplit')) return;
+      refused = true;
+      throw new Error('no');
+    };
+    const result: Result = await createExecutor(tabs, noWait).run({ type: 'newTab', side: 'right' });
+    expect(result.ok).toBe(false);
+    expect(tabs.toString()).toBe('a l*[ r] c');
+  });
+
+  it('opens nothing in a browser without the split functions', async () => {
+    const tabs: FakeTabs = new FakeTabs('a* b');
+    tabs.canSplit = false;
+    expect((await createExecutor(tabs).run({ type: 'newTab', side: 'left' })).ok).toBe(false);
+    expect(tabs.toString()).toBe('a* b');
+  });
+});
