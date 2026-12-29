@@ -3,7 +3,13 @@
 A tab panel for Brave and Chrome that puts any tab on either side of the split
 view with **one click**.
 
-Open the panel from the icon in the toolbar. Each tab has these controls:
+Click the icon in the toolbar: the list of the tabs opens in a narrow window on
+the left, and the browser fills the rest of the screen. Click it again to close
+the list and give its place back. Drag the edge of the list to change its width,
+which is remembered. If you prefer the side panel of the browser, right click the
+icon and open it from there: it cannot be narrower than 360 pixels.
+
+Each tab has these controls:
 
 | Control | What it does |
 |---|---|

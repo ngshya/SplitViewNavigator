@@ -92,6 +92,82 @@ export class Desk {
     return panel;
   }
 
+  /** Clicks the icon of the extension: a test cannot reach the toolbar, so it sends the event. */
+  public async clickIcon(): Promise<void> {
+    await this.worker.evaluate((windowId: number): void => {
+      const event = chrome.action.onClicked as unknown as { dispatch: (tab: object) => void };
+      event.dispatch({ windowId });
+    }, this.windowId);
+  }
+
+  /** Clicks the icon twice, faster than the list can open. */
+  public async doubleClickIcon(): Promise<void> {
+    await this.worker.evaluate((windowId: number): void => {
+      const event = chrome.action.onClicked as unknown as { dispatch: (tab: object) => void };
+      event.dispatch({ windowId });
+      event.dispatch({ windowId });
+    }, this.windowId);
+  }
+
+  /** How many windows of the list are open. */
+  public async listCount(): Promise<number> {
+    return this.worker.evaluate(
+      async (): Promise<number> => (await chrome.windows.getAll()).filter((w) => w.type === 'popup').length,
+    );
+  }
+
+  /** Opens the window of the list with the icon. */
+  public async openList(): Promise<Page> {
+    const opened: Promise<Page> = this.context.waitForEvent('page', (p: Page): boolean => p.url().includes('panel.html'));
+    await this.clickIcon();
+    const list: Page = await opened;
+    await list.locator('.row').first().waitFor();
+    return list;
+  }
+
+  public async moveBrowser(bounds: { left?: number; top?: number; width?: number; height?: number; state?: 'maximized' | 'fullscreen' }): Promise<void> {
+    await this.worker.evaluate(
+      async ([windowId, to]: [number, object]): Promise<void> => {
+        await chrome.windows.update(windowId, to);
+      },
+      [this.windowId, bounds] as [number, object],
+    );
+  }
+
+  public async browserState(): Promise<string> {
+    return this.worker.evaluate(
+      async (windowId: number): Promise<string> => (await chrome.windows.get(windowId)).state ?? '',
+      this.windowId,
+    );
+  }
+
+  /** Left and width of the browser. */
+  public async browserEdges(): Promise<number[]> {
+    return this.worker.evaluate(async (windowId: number): Promise<number[]> => {
+      const { left, width } = await chrome.windows.get(windowId);
+      return [left ?? 0, width ?? 0];
+    }, this.windowId);
+  }
+
+  /** Left and width of the window of the list. */
+  public async listEdges(): Promise<number[]> {
+    return this.worker.evaluate(async (): Promise<number[]> => {
+      const list = (await chrome.windows.getAll()).find((w) => w.type === 'popup');
+      return [list?.left ?? 0, list?.width ?? 0];
+    });
+  }
+
+  public async resizeList(width: number): Promise<void> {
+    await this.worker.evaluate(async (to: number): Promise<void> => {
+      const list = (await chrome.windows.getAll()).find((w) => w.type === 'popup');
+      await chrome.windows.update(list?.id ?? -1, { width: to });
+    }, width);
+  }
+
+  public async closeBrowser(): Promise<void> {
+    await this.worker.evaluate((windowId: number): Promise<void> => chrome.windows.remove(windowId), this.windowId);
+  }
+
   /** The page that shows a tab. */
   public page(name: string): Page {
     const page: Page | undefined = this.context.pages().find((p: Page): boolean => p.url() === `${this.site}/${name}`);
@@ -153,7 +229,11 @@ export const test = base.extend<{ desk: Desk }>({
       ...(process.env['CHROMIUM_PATH'] === undefined ? {} : { executablePath: process.env['CHROMIUM_PATH'] }),
       headless: true,
       viewport: null,
-      args: [`--disable-extensions-except=${DIST}`, `--load-extension=${DIST}`],
+      args: [
+        // Two screens, side by side.
+        '--screen-info={1400x800}{1400x800}',
+        `--disable-extensions-except=${DIST}`, `--load-extension=${DIST}`,
+      ],
     });
     const version: string = context.browser()?.version() ?? 'unknown';
     const worker: Worker | null =

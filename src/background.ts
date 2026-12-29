@@ -1,13 +1,16 @@
 /**
  * Service worker: what must work also when the panel is closed. It lets the
- * toolbar icon open the panel, adds the entry in the menu of the links, and
- * keeps in the split the tabs that its pages open.
+ * toolbar icon open and close the window of the list, adds the entry in the menu
+ * of the links, and keeps in the split the tabs that its pages open.
  */
 import { connectLinkMenu } from './browser/link-menu';
+import { connectListWindow } from './browser/list-window';
 import { connectPageTabs } from './browser/page-tabs';
 
-chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch((error: unknown): void => {
-  console.error('The icon cannot open the panel.', error);
+// The browser remembers this, and until 0.2.0 the icon opened the side panel.
+chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch((error: unknown): void => {
+  console.error('The icon still opens the side panel.', error);
 });
+connectListWindow();
 connectLinkMenu();
 connectPageTabs();

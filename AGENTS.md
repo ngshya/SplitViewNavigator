@@ -1,7 +1,7 @@
 # SplitViewNavigator: guide for agents and contributors
 
-A Manifest V3 extension for Brave and Chrome: a side panel with the open tabs,
-where one click puts a tab on either side of the split view.
+A Manifest V3 extension for Brave and Chrome: a list of the open tabs, in a
+window beside the browser or in the side panel, where one click puts a tab on either side of the split view.
 
 ## Branches
 
@@ -35,6 +35,9 @@ where one click puts a tab on either side of the split view.
 | `src/browser/link-menu.ts` | The entry in the menu of the links |
 | `src/browser/page-tabs.ts`, `src/core/page-tab.ts` | Keeps in the split the tabs that its pages open |
 | `src/browser/run.ts` | Runs an action from the service worker |
+| `src/core/dock.ts` | Where the list and the browser go on the screen. Pure |
+| `src/browser/list-window.ts`, `src/panel/follow.ts` | The window of the list: opens and closes it, keeps it beside the browser |
+| `src/browser/windows.ts`, `store.ts` | Reads and moves the windows; what is remembered |
 | `src/browser/turns.ts` | One change at a time among panels and service worker |
 | `src/panel` | The page. `panel.ts` connects the parts, `list.ts` draws, `drag.ts` drags |
 | `src/background.ts` | Service worker: what works also when the panel is closed |
@@ -72,6 +75,8 @@ case, and what the browser was seen to do. Read it before changing a rule.
 - Rows must keep their element between two draws, or the browser does not report the double click.
 - Each version of Playwright brings its own Chromium. Below 155 the browser refuses the extension in silence, so check the version before changing Playwright.
 - The service worker cannot read `localStorage`. What it needs is in IndexedDB, because `chrome.storage` would be one more permission.
+- `--window-size` and `--window-position` also decide the bounds of the windows opened later. Do not use them in tests of the windows.
+- An extension learns the size of a screen only from a page that is in it, or with one more permission.
 - Two entries of an extension in a menu become a submenu. Keep one.
 - Only the full Chromium loads extensions, not the headless shell: the tests use `channel: 'chromium'`.
 

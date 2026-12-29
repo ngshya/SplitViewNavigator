@@ -2,6 +2,7 @@
  * The panel: connects the page, the tabs of its window and the executor.
  */
 import { createChromeTabs, onTabsChange } from '../browser/chrome-tabs';
+import { browserOf } from '../browser/list-window';
 import { inTurn } from '../browser/turns';
 import { createExecutor, type Executor } from '../core/executor';
 import { createRefresher, type Refresher } from '../core/refresher';
@@ -10,6 +11,7 @@ import type { TabsApi } from '../core/tabs-api';
 import type { Action, Result, Snapshot, TabInfo } from '../core/types';
 import { get } from './dom';
 import { enableDrag } from './drag';
+import { follow } from './follow';
 import { createTabList, tabIdOf, type TabList } from './list';
 import { connectSettings } from './settings';
 
@@ -26,8 +28,7 @@ const message: HTMLElement = get(document, '#message', HTMLElement);
 const listElement: HTMLUListElement = get(document, '#tabs', HTMLUListElement);
 
 async function start(): Promise<void> {
-  const { id: windowId } = await chrome.windows.getCurrent();
-  if (windowId === undefined) throw new Error('The panel has no window.');
+  const windowId: number = await findWindow();
 
   const api: TabsApi = createChromeTabs(windowId);
   const list: TabList = createTabList(listElement, get(document, '#row', HTMLTemplateElement));
@@ -120,6 +121,18 @@ async function start(): Promise<void> {
     refresher.request();
   });
   await refresh();
+}
+
+/** The window with the tabs: the one beside, or in the side panel its own. */
+async function findWindow(): Promise<number> {
+  const beside: number | null = browserOf(location.search);
+  if (beside !== null) {
+    await follow(beside, report);
+    return beside;
+  }
+  const { id } = await chrome.windows.getCurrent();
+  if (id === undefined) throw new Error('The panel has no window.');
+  return id;
 }
 
 /** The side or close button that was clicked, or `null` for the rest of the row. */
