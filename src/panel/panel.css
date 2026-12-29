@@ -103,7 +103,8 @@ header {
   color: var(--faint);
 }
 
-#settings select {
+#settings select,
+#settings input {
   display: block;
   width: 100%;
   height: 26px;
@@ -112,6 +113,10 @@ header {
   background: var(--hover);
   color: inherit;
   font: inherit;
+}
+
+#settings input {
+  padding: 0 7px;
 }
 
 #settings select:not(:last-child) {

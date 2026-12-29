@@ -3,10 +3,11 @@
 A tab panel for Brave and Chrome that puts any tab on either side of the split
 view with **one click**.
 
-Click the icon in the toolbar: the list of the tabs opens in a narrow window on
-the left, and the browser fills the rest of the screen. Click it again to close
-the list and give its place back. Drag the edge of the list to change its width,
-which is remembered. If you prefer the side panel of the browser, right click the
+Click the icon in the toolbar: the list of the tabs opens in a narrow window
+beside the browser, which fills the rest of the screen. Click it again to close
+the list and give its place back. Drag the edge between the two windows to change
+the width of both. With a tiling window manager, the places of the windows are
+left to it. If you prefer the side panel of the browser, right click the
 icon and open it from there: it cannot be narrower than 360 pixels.
 
 Each tab has these controls:
@@ -32,6 +33,8 @@ of covering it. The page it came from stays open as a normal tab.
 
 - *Theme*: Auto follows the browser, or Light, Dark and Black.
 - *When a link replaces a page*: keep the old tab open outside the split view, or close it. Pinned tabs are never closed.
+- *Side of the list window*: left or right of the browser. It changes at once.
+- *Starting width*: how wide the list opens the next time, from 100 to 800 pixels.
 
 ## Install
 

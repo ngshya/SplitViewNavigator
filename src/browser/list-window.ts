@@ -6,13 +6,13 @@
  * beside the browser.
  */
 import { giveBack, inside } from '../core/dock';
+import type { ListSide } from '../core/list-options';
+import { readSide, readWidth } from './list-options-store';
 import { read, save } from './store';
 import { inTurn } from './turns';
 import { makeNormal, placeWindow, readWindow, type WindowInfo, type WindowState } from './windows';
 
 const LISTS: string = 'lists';
-const WIDTH: string = 'listWidth';
-const FIRST_WIDTH: number = 240;
 const PARAMETER: string = 'window';
 
 /** What must be known to give the place back when the list is gone. */
@@ -20,9 +20,13 @@ export interface OpenList {
   readonly listId: number;
   readonly browserId: number;
   readonly width: number;
+  readonly side: ListSide;
   /** How the browser was before, and will be again. */
   readonly before: WindowState;
-  /** Whether the browser has already made room for the list. */
+  /**
+   * Whether the browser made room for the list. Not yet when the list is opening,
+   * and no longer when another program places the windows.
+   */
   readonly inPlace: boolean;
 }
 
@@ -62,8 +66,6 @@ export async function changeList(
       LISTS,
       lists.map((list: OpenList): OpenList => (list === known ? changed : list)),
     );
-    // The next list opens with the width of this one.
-    await save(WIDTH, changed.width);
     return changed;
   });
 }
@@ -93,7 +95,7 @@ async function open(browserId: number): Promise<void> {
     .catch((): Promise<chrome.windows.Window | undefined> => chrome.windows.create({ ...page, width }));
   if (created?.id === undefined) throw new Error('The window of the list has no id.');
   const others: OpenList[] = (await readLists()).filter((l: OpenList): boolean => l.browserId !== browserId);
-  const list: OpenList = { listId: created.id, browserId, width, before: found.state, inPlace: false };
+  const list: OpenList = { listId: created.id, browserId, width, side: await readSide(), before: found.state, inPlace: false };
   await save(LISTS, [...others, list]);
 }
 
@@ -115,17 +117,12 @@ async function forget(windowId: number): Promise<void> {
   const browser: WindowInfo | null = await readWindow(list.browserId);
   // Minimized or in full screen, the browser has no place to take back.
   if (browser?.state !== 'normal') return;
-  if (list.inPlace) await placeWindow(list.browserId, giveBack(browser.bounds, list.width));
+  if (list.inPlace) await placeWindow(list.browserId, giveBack(browser.bounds, list.width, list.side));
   if (list.before !== 'normal') await chrome.windows.update(list.browserId, { state: list.before });
 }
 
 async function readLists(): Promise<OpenList[]> {
   return ((await read(LISTS)) ?? []) as OpenList[];
-}
-
-async function readWidth(): Promise<number> {
-  const width: unknown = await read(WIDTH);
-  return typeof width === 'number' ? width : FIRST_WIDTH;
 }
 
 function report(error: unknown): void {

@@ -28,6 +28,13 @@
         <option value="keep">Keep the old tab</option>
         <option value="close">Close the old tab</option>
       </select>
+      <label for="list-side">Side of the list window</label>
+      <select id="list-side">
+        <option value="left">Left of the browser</option>
+        <option value="right">Right of the browser</option>
+      </select>
+      <label for="list-width">Starting width, in pixels</label>
+      <input id="list-width" type="number" min="100" max="800" step="10" />
     </section>
     <p id="notice" hidden></p>
     <ul id="tabs" aria-label="Open tabs"></ul>

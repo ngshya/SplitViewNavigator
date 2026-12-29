@@ -95,16 +95,75 @@ test.describe('window of the list', () => {
     await expectList(desk, 60, 240);
   });
 
-  test('takes a new width, which moves the browser and is remembered', async ({ desk }) => {
+  test('takes a new width, which moves the browser', async ({ desk }) => {
     await desk.openList();
     await expectBrowser(desk, 240, 1160);
     await desk.resizeList(150);
     await expectBrowser(desk, 150, 1250);
     await desk.clickIcon();
     await expectBrowser(desk, 0, 1400);
-    await desk.openList();
-    await expectBrowser(desk, 150, 1250);
   });
+
+  test('changes width when the user moves the edge of the browser', async ({ desk }) => {
+    await desk.openList();
+    await expectBrowser(desk, 240, 1160);
+    await desk.moveBrowser({ left: 320, width: 1080 });
+    await expectList(desk, 0, 320);
+    await desk.moveBrowser({ left: 180, width: 1220 });
+    await expectList(desk, 0, 180);
+    await desk.clickIcon();
+    await expectBrowser(desk, 0, 1400);
+  });
+
+  test('opens with the width chosen in the settings', async ({ desk }) => {
+    const list: Page = await desk.openList();
+    await list.locator('#gear').click();
+    await list.locator('#list-width').fill('330');
+    await list.locator('#list-width').press('Tab');
+    // The width is for the next opening, also when this one gets another.
+    await desk.resizeList(200);
+    await expectBrowser(desk, 200, 1200);
+    await desk.clickIcon();
+    await expectBrowser(desk, 0, 1400);
+    await desk.openList();
+    await expectList(desk, 0, 330);
+    await expectBrowser(desk, 330, 1070);
+  });
+
+  test('changes side at once, and opens there', async ({ desk }) => {
+    const list: Page = await desk.openList();
+    await expectBrowser(desk, 240, 1160);
+    await list.locator('#gear').click();
+    await list.locator('#list-side').selectOption('right');
+    await expectList(desk, 1160, 240);
+    await expectBrowser(desk, 0, 1160);
+    await desk.resizeList(300, 1100);
+    await expectBrowser(desk, 0, 1100);
+    await desk.moveBrowser({ width: 1200 });
+    await expectList(desk, 1200, 200);
+    await desk.clickIcon();
+    await expectBrowser(desk, 0, 1400);
+    await desk.openList();
+    await expectList(desk, 1160, 240);
+  });
+
+  for (const [name, gap, slow] of [['', 0, 20], [' that leaves a space', 12, 20], [' that is slow', 12, 300], [' that is very slow', 0, 600]] as [string, number, number][]) {
+    test(`leaves the windows to a tiling window manager${name}`, async ({ desk }) => {
+      await desk.startTiler(gap, slow);
+      await desk.openList();
+      const halves: number[][] = [[0, 700 - gap / 2], [700 + gap / 2, 700 - gap / 2]];
+      const both = async (): Promise<number[][]> => [await desk.browserEdges(), await desk.listEdges()];
+      // Long enough for a fight to show.
+      await desk.page('l').waitForTimeout(3500);
+      expect(await both()).toEqual(halves);
+      const before: number = await desk.tilerWork();
+      // Whatever the user does with the manager stays, too.
+      await desk.tile(1000);
+      await desk.page('l').waitForTimeout(1500);
+      expect(await both()).toEqual([[0, 1000 - gap / 2], [1000 + gap / 2, 400 - gap / 2]]);
+      expect((await desk.tilerWork()) - before).toBe(2);
+    });
+  }
 
   test('does not lose its place when opened and closed many times', async ({ desk }) => {
     for (let i: number = 0; i < 4; i++) {
@@ -123,6 +182,26 @@ test.describe('window of the list', () => {
     const [left = 0, width = 0]: number[] = await desk.browserEdges();
     expect([[20, 1000], [0, 1400]]).toContainEqual([left, width]);
   });
+
+  for (const slow of [20, 200]) {
+    test(`does not fight for a few pixels with a tiling window manager, after ${slow} ms`, async ({ desk }) => {
+      const list: Page = await desk.openList();
+      await list.locator('#gear').click();
+      await list.locator('#list-side').selectOption('right');
+      await expectList(desk, 1160, 240);
+      await desk.clickIcon();
+      await expectBrowser(desk, 0, 1400);
+      // Almost the places that the extension wants, but with a space of its own.
+      await desk.startTiler(10, slow, 1160, 6);
+      await desk.openList();
+      await desk.page('l').waitForTimeout(3000);
+      const work: number = await desk.tilerWork();
+      await desk.page('l').waitForTimeout(1500);
+      expect(await desk.tilerWork()).toBe(work);
+      expect(await desk.browserEdges()).toEqual([6, 1149]);
+      expect(await desk.listEdges()).toEqual([1165, 229]);
+    });
+  }
 
   test('closes with its browser', async ({ desk }) => {
     const list: Page = await desk.openList();

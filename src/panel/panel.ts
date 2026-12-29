@@ -5,13 +5,14 @@ import { createChromeTabs, onTabsChange } from '../browser/chrome-tabs';
 import { browserOf } from '../browser/list-window';
 import { inTurn } from '../browser/turns';
 import { createExecutor, type Executor } from '../core/executor';
+import type { ListSide } from '../core/list-options';
 import { createRefresher, type Refresher } from '../core/refresher';
 import { rowsOf, type Row } from '../core/rows';
 import type { TabsApi } from '../core/tabs-api';
 import type { Action, Result, Snapshot, TabInfo } from '../core/types';
 import { get } from './dom';
 import { enableDrag } from './drag';
-import { follow } from './follow';
+import { follow, type Follower } from './follow';
 import { createTabList, tabIdOf, type TabList } from './list';
 import { connectSettings } from './settings';
 
@@ -123,11 +124,14 @@ async function start(): Promise<void> {
   await refresh();
 }
 
+/** Only in the window of the list, not in the side panel. */
+let follower: Follower | null = null;
+
 /** The window with the tabs: the one beside, or in the side panel its own. */
 async function findWindow(): Promise<number> {
   const beside: number | null = browserOf(location.search);
   if (beside !== null) {
-    await follow(beside, report);
+    follower = await follow(beside, report);
     return beside;
   }
   const { id } = await chrome.windows.getCurrent();
@@ -158,5 +162,10 @@ function report(error: unknown): void {
   showMessage('Something went wrong. Close the panel and open it again.');
 }
 
-connectSettings(get(document, '#settings', HTMLElement), report);
+connectSettings(get(document, '#settings', HTMLElement), {
+  report,
+  onSideChange: (side: ListSide): void => {
+    follower?.changeSide(side);
+  },
+});
 start().catch(report);
