@@ -7,7 +7,7 @@ Click the icon in the toolbar: the list of the tabs opens in a narrow window
 beside the browser, which fills the rest of the screen. Click it again to close
 the list and give its place back. Drag the edge between the two windows to change
 the width of both. With a tiling window manager, the places of the windows are
-left to it. If you prefer the side panel of the browser, right click the
+left to it: [how to choose the width with AeroSpace](docs/AEROSPACE.md). If you prefer the side panel of the browser, right click the
 icon and open it from there: it cannot be narrower than 360 pixels.
 
 Each tab has these controls:
