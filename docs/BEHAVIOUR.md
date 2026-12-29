@@ -43,6 +43,12 @@ on a side button acts once.
 - Pinned tabs stay before the others.
 - During a search dragging is off, because the visible places are not the real ones.
 
+## Theme
+
+Auto follows the browser. Light, Dark and Black win over it. The choice is the
+same in every window and stays after a restart. It is kept in `localStorage`, so
+it needs no permission.
+
 ## When something goes wrong
 
 - One action at a time: the others wait in a queue.

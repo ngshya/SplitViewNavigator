@@ -10,6 +10,23 @@
   --alert: light-dark(#fff3d6, #453a1f);
 }
 
+/* `auto` leaves the choice to the browser. `light-dark()` follows this value. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'],
+:root[data-theme='black'] {
+  color-scheme: dark;
+}
+
+:root[data-theme='black'] {
+  --background: #000000;
+  --line: #2c2d31;
+  --hover: #17181a;
+  --view: #14213a;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -30,12 +47,15 @@ body {
 }
 
 header {
+  display: flex;
+  gap: 5px;
   padding: 5px 6px;
   border-bottom: 1px solid var(--line);
 }
 
 #search {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   height: 24px;
   padding: 0 7px;
   border: 1px solid transparent;
@@ -45,6 +65,18 @@ header {
   font: inherit;
 }
 
+#theme {
+  flex: none;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--hover);
+  color: var(--faint);
+  font: inherit;
+  font-size: 12px;
+}
+
+#theme:focus-visible,
 #search:focus {
   border-color: var(--accent);
   outline: none;

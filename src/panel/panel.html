@@ -5,11 +5,18 @@
     <meta name="viewport" content="width=device-width" />
     <title>SplitViewNavigator</title>
     <link rel="stylesheet" href="panel.css" />
-    <script type="module" src="panel.js"></script>
+    <!-- The theme must be known before the first drawing. -->
+    <script type="module" src="panel.js" blocking="render"></script>
   </head>
   <body>
     <header>
       <input id="search" type="search" placeholder="Search tabs" aria-label="Search tabs" autocomplete="off" spellcheck="false" />
+      <select id="theme" aria-label="Theme" title="Theme">
+        <option value="auto">Auto</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="black">Black</option>
+      </select>
     </header>
     <p id="notice" hidden></p>
     <ul id="tabs" aria-label="Open tabs"></ul>

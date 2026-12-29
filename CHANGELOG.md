@@ -8,4 +8,5 @@ and the text below it becomes the page of the release.
 - A side panel lists the open tabs of the window and follows every change.
 - Two buttons on each row put the tab on the left or on the right of the split view, or create it, with one click. The tab that goes out stays open.
 - A click opens a tab or brings its split back. A double click on a tab of a split opens it in the full window.
+- Themes: Auto, which follows the browser, Light, Dark and Black.
 - Close, drag to reorder, and search by title or address.

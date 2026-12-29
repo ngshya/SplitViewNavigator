@@ -173,3 +173,32 @@ test.describe('dragging', () => {
     await expect(panel.locator('.dragged, .drop-before, .drop-after')).toHaveCount(0);
   });
 });
+
+test.describe('theme', () => {
+  test('follows the browser until one is chosen, and remembers it', async ({ desk }) => {
+    await desk.setUp('a* b');
+    const panel: Page = await desk.openPanel();
+    const body: Locator = panel.locator('body');
+    const theme: Locator = panel.getByRole('combobox', { name: 'Theme' });
+    const [light, dark, black]: string[] = ['rgb(255, 255, 255)', 'rgb(30, 31, 34)', 'rgb(0, 0, 0)'];
+
+    await expect(theme).toHaveValue('auto');
+    await panel.emulateMedia({ colorScheme: 'dark' });
+    await expect(body).toHaveCSS('background-color', dark ?? '');
+    await panel.emulateMedia({ colorScheme: 'light' });
+    await expect(body).toHaveCSS('background-color', light ?? '');
+
+    // A choice wins over the browser, in both directions.
+    await theme.selectOption('Dark');
+    await expect(body).toHaveCSS('background-color', dark ?? '');
+    await panel.emulateMedia({ colorScheme: 'dark' });
+    await theme.selectOption('Light');
+    await expect(body).toHaveCSS('background-color', light ?? '');
+    await theme.selectOption('Black');
+    await expect(body).toHaveCSS('background-color', black ?? '');
+
+    await panel.reload();
+    await expect(theme).toHaveValue('black');
+    await expect(body).toHaveCSS('background-color', black ?? '');
+  });
+});

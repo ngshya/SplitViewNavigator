@@ -10,6 +10,7 @@ import type { Action, Result, Snapshot, TabInfo } from '../core/types';
 import { get } from './dom';
 import { enableDrag } from './drag';
 import { createTabList, tabIdOf, type TabList } from './list';
+import { connectTheme } from './theme';
 
 /** Long enough to collect the events of one change, too short to notice. */
 const REFRESH_DELAY: number = 40;
@@ -142,4 +143,5 @@ function report(error: unknown): void {
   showMessage('Something went wrong. Close the panel and open it again.');
 }
 
+connectTheme(get(document, '#theme', HTMLSelectElement));
 start().catch(report);

@@ -14,6 +14,8 @@ Open the panel from the icon in the toolbar. Each tab has these controls:
 | Drag | Changes the order. The two tabs of a split view move together |
 
 The field at the top searches titles and addresses. Esc empties it.
+The menu beside it chooses the theme: Auto follows the browser, or Light, Dark and
+Black.
 
 ## Install
 

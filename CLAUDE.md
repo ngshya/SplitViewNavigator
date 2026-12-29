@@ -28,6 +28,7 @@ where one click puts a tab on either side of the split view.
 | `src/core/executor.ts` | Runs the steps: queue, fresh data, retries |
 | `src/core/restore.ts` | Puts the tabs back when an action fails half way |
 | `src/core/rows.ts`, `refresher.ts` | What the list shows, and when it is drawn again |
+| `src/core/theme.ts`, `src/panel/theme.ts` | The themes, and the menu that chooses one |
 | `src/core/tabs-api.ts`, `types.ts` | The door to the tabs, and the shared types |
 | `src/browser/chrome-tabs.ts` | The real tabs. The only file of the panel that changes them |
 | `src/panel` | The page. `panel.ts` connects the parts, `list.ts` draws, `drag.ts` drags |
