@@ -143,7 +143,7 @@ Still to be tried by hand, in Brave and in Chrome:
 
 - [ ] `createSplit` and `unsplit` exist in Brave: the side buttons are enabled.
 - [ ] The icon opens and closes the window of the list, on macOS and Windows too, from full screen and with more screens.
-- [ ] With a real tiling window manager, such as AeroSpace, the windows stay where it puts them. Only an imitation was tried.
+- [x] With AeroSpace, a tiling window manager for macOS, the windows stay where it puts them. Tried in Brave.
 - [ ] On macOS, one click is enough to use the list when the browser has the focus, and the other way round.
 - [ ] The entry in the menu of a link, with the panel open and closed.
 - [ ] The panel works in Brave with compact vertical tabs.
