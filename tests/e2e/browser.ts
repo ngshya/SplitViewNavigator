@@ -157,11 +157,60 @@ export class Desk {
     });
   }
 
-  public async resizeList(width: number): Promise<void> {
+  public async resizeList(width: number, left?: number): Promise<void> {
+    await this.worker.evaluate(
+      async (to: { width: number; left?: number }): Promise<void> => {
+        const list = (await chrome.windows.getAll()).find((w) => w.type === 'popup');
+        await chrome.windows.update(list?.id ?? -1, to);
+      },
+      { width, ...(left === undefined ? {} : { left }) },
+    );
+  }
+
+  /**
+   * Starts an imitation of a tiling window manager: the browser on the left, the
+   * list on the right, and every other place is undone.
+   *
+   * @param gap - The space it leaves between the two windows.
+   * @param delay - How long it waits before it undoes a change.
+   */
+  public async startTiler(gap: number, delay: number): Promise<void> {
+    await this.worker.evaluate(
+      ([windowId, space, wait]: [number, number, number]): void => {
+        const tiler = { edge: 700, work: 0, layout: async (): Promise<void> => Promise.resolve() };
+        Object.assign(globalThis, { tiler });
+        const put = async (id: number, left: number, width: number): Promise<void> => {
+          const now = await chrome.windows.get(id);
+          if (now.left === left && now.width === width) return;
+          tiler.work++;
+          await chrome.windows.update(id, { left, top: 0, width, height: 800 });
+        };
+        tiler.layout = async (): Promise<void> => {
+          const list = (await chrome.windows.getAll()).find((w) => w.type === 'popup');
+          if (list?.id === undefined) return;
+          await put(windowId, 0, tiler.edge - space / 2);
+          await put(list.id, tiler.edge + space / 2, 1400 - tiler.edge - space / 2);
+        };
+        const later = (): void => void setTimeout(() => void tiler.layout(), wait);
+        chrome.windows.onCreated.addListener(later);
+        chrome.windows.onBoundsChanged.addListener(later);
+      },
+      [this.windowId, gap, delay] as [number, number, number],
+    );
+  }
+
+  /** Moves the edge between the two windows, as the user of the manager would. */
+  public async tile(edge: number): Promise<void> {
     await this.worker.evaluate(async (to: number): Promise<void> => {
-      const list = (await chrome.windows.getAll()).find((w) => w.type === 'popup');
-      await chrome.windows.update(list?.id ?? -1, { width: to });
-    }, width);
+      const { tiler } = globalThis as unknown as { tiler: { edge: number; layout: () => Promise<void> } };
+      tiler.edge = to;
+      await tiler.layout();
+    }, edge);
+  }
+
+  /** How many times the manager had to move a window. */
+  public async tilerWork(): Promise<number> {
+    return this.worker.evaluate((): number => (globalThis as unknown as { tiler: { work: number } }).tiler.work);
   }
 
   public async closeBrowser(): Promise<void> {

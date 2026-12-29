@@ -3,6 +3,13 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.4.0
+
+- The list no longer fights with a tiling window manager, such as AeroSpace: when another program places the windows, the extension leaves them there.
+- New settings: the side of the list, left or right of the browser, and its starting width.
+- The edge between the list and the browser works from both windows: when one changes width or height, the other adapts.
+- The list opens with the width in the settings, and no longer with the last one.
+
 ## 0.3.0
 
 - The icon now opens the list in a narrow window on the left, and the browser fills the rest of the screen. A second click closes it and gives the place back. The list can be as narrow as you like, and follows the browser when you move it. The side panel is still in the right-click menu of the icon.

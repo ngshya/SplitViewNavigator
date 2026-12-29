@@ -28,8 +28,8 @@ window beside the browser or in the side panel, where one click puts a tab on ei
 | `src/core/executor.ts` | Runs the steps: queue, fresh data, retries |
 | `src/core/restore.ts` | Puts the tabs back when an action fails half way |
 | `src/core/rows.ts`, `refresher.ts` | What the list shows, and when it is drawn again |
-| `src/core/theme.ts`, `old-tab.ts` | The values of the settings |
-| `src/panel/settings.ts`, `theme.ts`, `src/browser/old-tab-store.ts` | The settings: the box in the panel, and where they are saved |
+| `src/core/theme.ts`, `old-tab.ts`, `list-options.ts` | The values of the settings |
+| `src/panel/settings.ts`, `theme.ts`, `src/browser/old-tab-store.ts`, `list-options-store.ts` | The settings: the box in the panel, and where they are saved |
 | `src/core/tabs-api.ts`, `types.ts` | The door to the tabs, and the shared types |
 | `src/browser/chrome-tabs.ts` | The real tabs. The only file that changes them |
 | `src/browser/link-menu.ts` | The entry in the menu of the links |
@@ -76,6 +76,7 @@ case, and what the browser was seen to do. Read it before changing a rule.
 - Each version of Playwright brings its own Chromium. Below 155 the browser refuses the extension in silence, so check the version before changing Playwright.
 - The service worker cannot read `localStorage`. What it needs is in IndexedDB, because `chrome.storage` would be one more permission.
 - `--window-size` and `--window-position` also decide the bounds of the windows opened later. Do not use them in tests of the windows.
+- A tiling window manager puts back every window that the extension places. Do not insist: `follow.ts` gives up, and `startTiler` in the tests imitates it.
 - An extension learns the size of a screen only from a page that is in it, or with one more permission.
 - Two entries of an extension in a menu become a submenu. Keep one.
 - Only the full Chromium loads extensions, not the headless shell: the tests use `channel: 'chromium'`.

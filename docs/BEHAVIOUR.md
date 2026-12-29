@@ -13,15 +13,27 @@ browser cannot be narrower than 360 pixels.
 
 | Situation | What happens |
 |---|---|
-| Click on the icon, browser of any size and place | The list goes on the left of the screen where the browser is, and the browser fills the rest |
+| Click on the icon, browser of any size and place | The list goes on its side of the screen where the browser is, and the browser fills the rest |
 | Browser maximized or in full screen | The same. When the list closes it is again as it was |
 | Second click, or the list closed with its own button | The browser takes the place of the list. It does not go back to an earlier size |
 | The browser is moved or resized | The list goes beside it, with the same height, also in another screen |
-| No place on the left of the browser | The list stays in the screen and the browser becomes narrower |
+| No place for the list beside the browser | The list stays in the screen and the browser becomes narrower |
 | The browser is maximized while the list is open | Both fill the screen again |
-| The list is resized | The browser adapts. The next list opens with that width; the first one has 240 pixels |
+| The edge between the two moves, from either window | The other window adapts, and the far edges stay. The list does not go below 100 pixels in this way |
+| The far edge of the browser moves | The list stays as it is |
+| The height of one changes | The other takes it |
 | The list is moved | It goes back beside the browser |
 | The browser is closed | The list closes too |
+
+The settings choose the side, left at first, and the starting width, 240 pixels
+at first. The side changes at once. The width is for the next opening, and
+changing it by hand does not change the setting.
+
+A tiling window manager also places the windows, and the two would go on undoing
+the work of each other. The extension gives up, until the list is opened again,
+when both windows are moved at once, or when what it placed is put back where it
+was twice in three seconds. From then on it does not touch the windows, not even
+when the list closes. The starting width and the side are then up to the manager.
 
 Each browser window has its own list. The side panel is still there, in the
 right-click menu of the icon.
@@ -107,7 +119,8 @@ it needs no permission.
 
 ## What the browser was seen to do
 
-Tried in Chromium 159 on Linux. **Not tried in Brave yet.**
+Tried in Chromium 159 on Linux. The owner uses the extension in Brave on macOS,
+where it works; the cases below were not checked there one by one.
 
 | Question | Answer |
 |---|---|
@@ -129,6 +142,7 @@ Still to be tried by hand, in Brave and in Chrome:
 
 - [ ] `createSplit` and `unsplit` exist in Brave: the side buttons are enabled.
 - [ ] The icon opens and closes the window of the list, on macOS and Windows too, from full screen and with more screens.
+- [ ] With a real tiling window manager, such as AeroSpace, the windows stay where it puts them. Only an imitation was tried.
 - [ ] On macOS, one click is enough to use the list when the browser has the focus, and the other way round.
 - [ ] The entry in the menu of a link, with the panel open and closed.
 - [ ] The panel works in Brave with compact vertical tabs.
