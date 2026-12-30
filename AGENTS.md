@@ -44,6 +44,7 @@ window beside the browser or in the side panel, where one click puts a tab on ei
 | `tests/fake-tabs.ts` | An imitation of the tab strip, with a short notation |
 | `tests/e2e` | The panel in a real Chromium |
 | `scripts` | Build, package, release |
+| `LICENSE`, `LICENSING.md` | The text of the license, never to be changed, and what it means here |
 | `docs/store`, `PRIVACY.md` | Texts and images for the Chrome Web Store. Update them when permissions, data or features change |
 | `docs/icon.svg`, `icon-small.svg` | The drawings of `public/icons`: the small one is for 16 pixels |
 

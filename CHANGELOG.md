@@ -3,6 +3,10 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.5.3
+
+- The license is now [CC BY-NC-SA 4.0](https://github.com/ngshya/SplitViewNavigator/blob/main/LICENSING.md) instead of MIT. Using the extension stays free, also at work. The code can be used, changed and shared for purposes that are not commercial, under the same license. For commercial use of the code, ask first. The versions before keep the MIT license.
+
 ## 0.5.2
 
 - A [security policy](https://github.com/ngshya/SplitViewNavigator/blob/main/SECURITY.md) says how to report a security problem in private. The extension itself does not change.

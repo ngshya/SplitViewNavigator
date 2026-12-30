@@ -36,7 +36,7 @@ PRIVATE BY DESIGN
 • No account, no server, no analytics, no advertising.
 • It cannot read the content of your pages.
 • What it reads about your tabs stays on your device.
-• Free and open source.
+• Free, with public source code.
 
 GOOD TO KNOW
 • It needs Chrome 155 or later, or a browser based on the same version of Chromium.
