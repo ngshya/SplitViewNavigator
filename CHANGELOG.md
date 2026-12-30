@@ -6,6 +6,7 @@ and the text below it becomes the page of the release.
 ## 0.5.4
 
 - The extension is on the [Chrome Web Store](https://chromewebstore.google.com/detail/splitviewnavigator/ffdphmhbnpcodkphhfpibdgifnadloch), with automatic updates. The extension itself does not change.
+- For macOS there is the source of a small separate app, [HoverFocus](https://github.com/ngshya/SplitViewNavigator/tree/main/extras/hover-focus). It wakes the list when the mouse rests on it, so one click is enough. It is a first version, to be built by hand.
 
 ## 0.5.3
 

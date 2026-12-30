@@ -44,6 +44,7 @@ window beside the browser or in the side panel, where one click puts a tab on ei
 | `tests/fake-tabs.ts` | An imitation of the tab strip, with a short notation |
 | `tests/e2e` | The panel in a real Chromium |
 | `scripts` | Build, package, release |
+| `extras/hover-focus` | A small macOS app, apart from the extension and never in its package. Its README says why. `swift test` and `scripts/build-app.sh` work only on a Mac |
 | `LICENSE`, `LICENSING.md` | The license, written for this project, and its summary. Changing the terms needs the owner's agreement |
 | `docs/store`, `PRIVACY.md` | Texts and images for the Chrome Web Store. Update them when permissions, data or features change |
 | `docs/icon.svg`, `icon-small.svg` | The drawings of `public/icons`: the small one is for 16 pixels |
@@ -80,6 +81,7 @@ case, and what the browser was seen to do. Read it before changing a rule.
 - The service worker cannot read `localStorage`. What it needs is in IndexedDB, because `chrome.storage` would be one more permission.
 - `--window-size` and `--window-position` also decide the bounds of the windows opened later. Do not use them in tests of the windows.
 - A tiling window manager puts back every window that the extension places. Do not insist: `follow.ts` gives up, and `startTiler` in the tests imitates it.
+- On macOS a window that is not in use does not see the mouse, and the first click only wakes it. No extension can change this: see `extras/hover-focus`.
 - An extension learns the size of a screen only from a page that is in it, or with one more permission.
 - Two entries of an extension in a menu become a submenu. Keep one.
 - Only the full Chromium loads extensions, not the headless shell: the tests use `channel: 'chromium'`.

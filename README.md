@@ -17,6 +17,10 @@ icon and open it from there: it cannot be narrower than 360 pixels.
 the windows. When it notices one, it leaves the windows to it, and the starting width
 may not hold. See [what to expect, with AeroSpace as an example](docs/TILING-WINDOW-MANAGERS.md).
 
+**Two clicks on macOS.** There a window that is not in use does not see the mouse, so the
+first click on the list only wakes it. An extension cannot change this. A small separate
+app can, and its source is in [extras/hover-focus](extras/hover-focus/README.md).
+
 ![Choosing the side of a tab from the list](docs/store/images/screenshot-2.jpg)
 
 Each tab has these controls:

@@ -1,0 +1,30 @@
+# Builds the small macOS app in extras, only when it changes.
+name: HoverFocus
+
+on:
+  push:
+    branches: [develop]
+    paths: ['extras/hover-focus/**', '.github/workflows/hover-focus.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: extras/hover-focus
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift test
+      - run: ./scripts/build-app.sh
+      # Without the permission the app only waits: this sees that it starts and stays open.
+      - name: The app starts
+        run: |
+          HoverFocus.app/Contents/MacOS/HoverFocus --verbose & APP=$!
+          sleep 5
+          kill "$APP"
