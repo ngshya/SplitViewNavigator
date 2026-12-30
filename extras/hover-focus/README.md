@@ -39,7 +39,7 @@ It also leaves everything as it is:
 - while a menu of the browser is open, or something else covers the window;
 - when the focus moves with the keyboard and the mouse stays still.
 
-The menu has the wait (100 ms at the start), the browsers (Brave and Chrome at the
+The menu has the wait (from 10 to 500 ms, 100 at the start), the browsers (Brave and Chrome at the
 start, also Chromium and Edge) and the opening at login.
 
 **Hide This Icon** takes the icon away from the menu bar, and the app keeps working. To

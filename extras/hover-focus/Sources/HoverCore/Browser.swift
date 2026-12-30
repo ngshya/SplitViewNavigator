@@ -12,6 +12,7 @@ public struct Browser: Equatable {
     ]
 }
 
-/// The waits that the menu offers, in milliseconds.
-public let delayChoices: [Int] = [50, 100, 200, 300, 500]
+/// The waits that the menu offers, in milliseconds. Never zero: the windows would be
+/// read at every movement, and zero is also what an empty preference gives.
+public let delayChoices: [Int] = [10, 20, 30, 50, 100, 200, 300, 500]
 public let defaultDelay: Int = 100
