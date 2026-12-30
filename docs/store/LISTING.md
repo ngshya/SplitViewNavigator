@@ -3,6 +3,8 @@
 Copy the texts as they are. When the extension changes, change them here first.
 How to publish is in [PUBLISHING.md](PUBLISHING.md).
 
+The page of the extension: <https://chromewebstore.google.com/detail/splitviewnavigator/ffdphmhbnpcodkphhfpibdgifnadloch>
+
 ## Store listing
 
 **Name** and **summary** come from the manifest:
