@@ -104,7 +104,8 @@ header {
 }
 
 #settings select,
-#settings input {
+#settings input,
+#settings button {
   display: block;
   width: 100%;
   height: 26px;
@@ -119,7 +120,8 @@ header {
   padding: 0 7px;
 }
 
-#settings select:not(:last-child) {
+#settings select,
+#settings input {
   margin-bottom: 10px;
 }
 
@@ -141,7 +143,7 @@ header {
   align-items: center;
   height: 30px;
   margin: 4px 6px 0;
-  padding-right: 27px;
+  padding-right: 3px;
 }
 
 #new-tab .open:hover {
@@ -316,6 +318,38 @@ button:focus-visible {
 
 .action:disabled {
   opacity: 0.3;
+}
+
+/* It takes room from the title only when the row is in use. */
+.row:not(:hover, :focus-within) .reload {
+  display: none;
+}
+
+.sound {
+  color: var(--accent);
+}
+
+.sound.muted {
+  color: var(--faint);
+}
+
+.sound:not(.muted) .cross,
+.sound.muted .waves {
+  display: none;
+}
+
+/* A very narrow list keeps the title and the sides. */
+@media (max-width: 170px) {
+  .reload {
+    display: none;
+  }
+}
+
+/* Here it would cover the icon of the tab. */
+@media (max-width: 140px) {
+  .sound {
+    display: none;
+  }
 }
 
 /* The side where the tab already is. */

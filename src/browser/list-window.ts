@@ -2,7 +2,7 @@
  * The window of the list, beside the browser. It exists because the side panel
  * cannot be narrower than 360 pixels, and a window can.
  *
- * The icon opens and closes it. While it is open, `src/panel/follow.ts` keeps it
+ * The icon opens and closes it, and a shortcut reaches it. While it is open, `src/panel/follow.ts` keeps it
  * beside the browser.
  */
 import { giveBack, inside } from '../core/dock';
@@ -14,6 +14,12 @@ import { makeNormal, placeWindow, readWindow, type WindowInfo, type WindowState 
 
 const LISTS: string = 'lists';
 const PARAMETER: string = 'window';
+
+/** The name of the shortcut in the manifest. The user chooses the keys in the browser. */
+const SHORTCUT: string = 'reach-list';
+
+/** Where a list hears that the shortcut has reached it. */
+const REACHED: string = 'reached';
 
 /** What must be known to give the place back when the list is gone. */
 export interface OpenList {
@@ -30,10 +36,14 @@ export interface OpenList {
   readonly inPlace: boolean;
 }
 
-/** Connects the icon. To be called each time the service worker starts. */
+/** Connects the icon and the shortcut. To be called each time the service worker starts. */
 export function connectListWindow(): void {
   chrome.action.onClicked.addListener((tab: chrome.tabs.Tab): void => {
     inTurn('lists', (): Promise<void> => toggle(tab.windowId)).catch(report);
+  });
+  chrome.commands.onCommand.addListener((command: string, tab?: chrome.tabs.Tab): void => {
+    if (command !== SHORTCUT || tab === undefined) return;
+    inTurn('lists', (): Promise<void> => reach(tab.windowId)).catch(report);
   });
   chrome.windows.onRemoved.addListener((windowId: number): void => {
     inTurn('lists', (): Promise<void> => forget(windowId)).catch(report);
@@ -78,6 +88,35 @@ async function toggle(browserId: number): Promise<void> {
     return;
   }
   await open(browserId);
+}
+
+/** From the browser goes to its list, opening it if needed. From the list goes back. */
+async function reach(windowId: number): Promise<void> {
+  const lists: OpenList[] = await readLists();
+  const left: OpenList | undefined = lists.find((l: OpenList): boolean => l.listId === windowId);
+  if (left !== undefined) {
+    await chrome.windows.update(left.browserId, { focused: true });
+    return;
+  }
+  const list: OpenList | undefined = lists.find((l: OpenList): boolean => l.browserId === windowId);
+  if (list === undefined || (await readWindow(list.listId)) === null) {
+    await open(windowId);
+    return;
+  }
+  await chrome.windows.update(list.listId, { focused: true });
+  const channel: BroadcastChannel = new BroadcastChannel(REACHED);
+  channel.postMessage(list.browserId);
+  channel.close();
+}
+
+/**
+ * Calls a function when the shortcut reaches the list of a browser window. A list that
+ * is opened by the shortcut is not told, because it is not listening yet.
+ */
+export function onReached(browserId: number, listener: () => void): void {
+  new BroadcastChannel(REACHED).addEventListener('message', (event: MessageEvent<unknown>): void => {
+    if (event.data === browserId) listener();
+  });
 }
 
 /** Opens the list over the browser. The list itself then puts both in place. */

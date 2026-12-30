@@ -7,7 +7,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
-import { test as base, chromium, type BrowserContext, type Locator, type Page, type Worker } from '@playwright/test';
+import { test as base, chromium, type BrowserContext, type CDPSession, type Locator, type Page, type Worker } from '@playwright/test';
 
 /**
  * The pages of the site, one for each letter. They are written before, so that
@@ -111,6 +111,44 @@ export class Desk {
     }, this.windowId);
   }
 
+  /** The next window of the list that opens. */
+  public nextList(): Promise<Page> {
+    return this.context.waitForEvent('page', (p: Page): boolean => p.url().includes('panel.html'));
+  }
+
+  /**
+   * From now on remembers which windows the service worker brings to the front.
+   * Without a screen the browser says that every window has the focus.
+   */
+  public async recordFocus(): Promise<void> {
+    await this.worker.evaluate((): void => {
+      const asked: string[] = [];
+      Object.assign(globalThis, { asked });
+      const update = chrome.windows.update.bind(chrome.windows);
+      chrome.windows.update = (async (id: number, to: chrome.windows.UpdateInfo): Promise<unknown> => {
+        if (to.focused === true) asked.push((await chrome.windows.get(id)).type ?? '');
+        return update(id, to);
+      }) as never;
+    });
+  }
+
+  /** The kinds of the windows brought to the front, in order. */
+  public async focusAsked(): Promise<string[]> {
+    return this.worker.evaluate((): string[] => (globalThis as unknown as { asked: string[] }).asked);
+  }
+
+  /** Presses the shortcut in one of the two windows. The keys belong to the browser, so the test sends the event. */
+  public async pressShortcut(from: 'browser' | 'list'): Promise<void> {
+    await this.worker.evaluate(
+      async ([browserId, where]: [number, string]): Promise<void> => {
+        const list = (await chrome.windows.getAll()).find((w) => w.type === 'popup');
+        const event = chrome.commands.onCommand as unknown as { dispatch: (command: string, tab: object) => void };
+        event.dispatch('reach-list', { windowId: where === 'list' ? list?.id : browserId });
+      },
+      [this.windowId, from] as [number, string],
+    );
+  }
+
   /** Clicks the icon twice, faster than the list can open. */
   public async doubleClickIcon(): Promise<void> {
     await this.worker.evaluate((windowId: number): void => {
@@ -129,7 +167,7 @@ export class Desk {
 
   /** Opens the window of the list with the icon. */
   public async openList(): Promise<Page> {
-    const opened: Promise<Page> = this.context.waitForEvent('page', (p: Page): boolean => p.url().includes('panel.html'));
+    const opened: Promise<Page> = this.nextList();
     await this.clickIcon();
     const list: Page = await opened;
     await list.locator('.row').first().waitFor();
@@ -246,6 +284,36 @@ export class Desk {
     await this.worker.evaluate((windowId: number): Promise<void> => chrome.windows.remove(windowId), this.windowId);
   }
 
+  /** Whether the browser has a tab with this text in its address. */
+  public async hasTab(part: string): Promise<boolean> {
+    return this.worker.evaluate(
+      async ([text, windowId]: [string, number]): Promise<boolean> =>
+        (await chrome.tabs.query({ windowId })).some((t) => `${t.url ?? ''} ${t.pendingUrl ?? ''}`.includes(text)),
+      [part, this.windowId] as [string, number],
+    );
+  }
+
+  public async isMuted(name: string): Promise<boolean> {
+    return this.worker.evaluate(
+      async ([title, windowId]: [string, number]): Promise<boolean> =>
+        (await chrome.tabs.query({ windowId })).find((t) => t.title === title)?.mutedInfo?.muted === true,
+      [name, this.windowId] as [string, number],
+    );
+  }
+
+  /**
+   * How many profiles have a page open. An incognito window has its own, and the
+   * extension cannot see it: only the browser can tell.
+   */
+  public async profiles(): Promise<number> {
+    const page: Page | undefined = this.context.pages()[0];
+    if (page === undefined) throw new Error('No page.');
+    const session: CDPSession = await this.context.newCDPSession(page);
+    const { targetInfos } = await session.send('Target.getTargets');
+    await session.detach();
+    return new Set(targetInfos.filter((t): boolean => t.type === 'page').map((t) => t.browserContextId)).size;
+  }
+
   /** The page that shows a tab. */
   public page(name: string): Page {
     const page: Page | undefined = this.context.pages().find((p: Page): boolean => p.url() === `${this.site}/${name}`);
@@ -307,7 +375,10 @@ export const test = base.extend<{ desk: Desk }>({
       ...(process.env['CHROMIUM_PATH'] === undefined ? {} : { executablePath: process.env['CHROMIUM_PATH'] }),
       headless: true,
       viewport: null,
+      // With this argument of Playwright no tab is ever reported as playing.
+      ignoreDefaultArgs: ['--mute-audio'],
       args: [
+        '--disable-audio-output',
         // Two screens, side by side.
         '--screen-info={1400x800}{1400x800}',
         `--disable-extensions-except=${DIST}`, `--load-extension=${DIST}`,

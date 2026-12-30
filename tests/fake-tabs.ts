@@ -47,6 +47,8 @@ export class FakeTabs implements TabsApi {
         favIconUrl: null,
         active: word.includes('*'),
         pinned: word.includes('^'),
+        audible: false,
+        muted: false,
         groupId: Number(/#(\d+)/.exec(word)?.[1] ?? NONE),
         splitViewId: open,
       });
@@ -88,6 +90,8 @@ export class FakeTabs implements TabsApi {
         favIconUrl: null,
         active: false,
         pinned: false,
+        audible: false,
+        muted: false,
         groupId: NONE,
         splitViewId: NONE,
       };
@@ -159,6 +163,18 @@ export class FakeTabs implements TabsApi {
   public close(tabId: number): Promise<void> {
     return this.change(`close(${nameOf(tabId)})`, (): void => {
       this.vanish(tabId);
+    });
+  }
+
+  public reload(tabId: number): Promise<void> {
+    return this.change(`reload(${nameOf(tabId)})`, (): void => {
+      this.get(tabId);
+    });
+  }
+
+  public setMuted(tabId: number, muted: boolean): Promise<void> {
+    return this.change(`setMuted(${nameOf(tabId)},${String(muted)})`, (): void => {
+      this.get(tabId).muted = muted;
     });
   }
 

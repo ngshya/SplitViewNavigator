@@ -42,3 +42,13 @@ export async function makeNormal(windowId: number): Promise<void> {
     });
   }
 }
+
+/**
+ * Opens an incognito window with a new tab. The tabs of such a window never
+ * enter a normal one, so there is no side to choose.
+ *
+ * @throws Error when the browser does not allow it, for example at work.
+ */
+export async function openIncognito(): Promise<void> {
+  await chrome.windows.create({ incognito: true });
+}

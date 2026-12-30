@@ -1,0 +1,41 @@
+# Builds the small macOS app in extras: when it changes, and for every release.
+name: HoverFocus
+
+on:
+  push:
+    branches: [develop]
+    paths: ['extras/hover-focus/**', '.github/workflows/hover-focus.yml']
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # The runners with an Apple chip were often all in use, and the job never started.
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: extras/hover-focus
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift test
+      - run: ./scripts/build-app.sh --arch arm64 --arch x86_64
+      - name: It runs on both kinds of Mac
+        run: lipo HoverFocus.app/Contents/MacOS/HoverFocus -verify_arch arm64 x86_64
+      # Without the permission the app only waits: this sees that it starts and stays open.
+      - name: The app starts
+        run: |
+          HoverFocus.app/Contents/MacOS/HoverFocus --verbose & APP=$!
+          sleep 5
+          kill "$APP"
+      # The upload forgets which files can be run, so the app is packed before.
+      - run: ditto -c -k --keepParent HoverFocus.app HoverFocus.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: HoverFocus
+          path: extras/hover-focus/HoverFocus.zip
+          if-no-files-found: error

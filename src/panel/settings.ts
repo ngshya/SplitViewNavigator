@@ -3,6 +3,7 @@
  */
 import { readSide, readWidth, saveSide, saveWidth } from '../browser/list-options-store';
 import { readOldTab, saveOldTab } from '../browser/old-tab-store';
+import { readShortcut } from '../browser/shortcut';
 import { parseSide, parseWidth, type ListSide } from '../core/list-options';
 import { parseOldTab } from '../core/old-tab';
 import { get } from './dom';
@@ -14,6 +15,8 @@ export interface SettingsEvents {
   readonly report: (error: unknown) => void;
   /** Called when the user moves the list to the other side of the browser. */
   readonly onSideChange: (side: ListSide) => void;
+  /** Called when the user wants to change the keys of the shortcut. */
+  readonly onShortcut: () => void;
 }
 
 /**
@@ -21,7 +24,7 @@ export interface SettingsEvents {
  *
  * @param settings - The box that opens from the gear.
  */
-export function connectSettings(settings: HTMLElement, { report, onSideChange }: SettingsEvents): void {
+export function connectSettings(settings: HTMLElement, { report, onSideChange, onShortcut }: SettingsEvents): void {
   connectTheme(get(settings, '#theme', HTMLSelectElement));
 
   /** Shows what was saved in a field, and saves what the user chooses. */
@@ -67,4 +70,15 @@ export function connectSettings(settings: HTMLElement, { report, onSideChange }:
     width.value = String(chosen);
     return saveWidth(chosen);
   });
+
+  const shortcut: HTMLButtonElement = get(settings, '#shortcut', HTMLButtonElement);
+  async function showShortcut(): Promise<void> {
+    const keys: string = await readShortcut();
+    shortcut.textContent = keys === '' ? 'Not set' : keys;
+  }
+  shortcut.addEventListener('click', onShortcut);
+  settings.addEventListener('beforetoggle', (): void => {
+    showShortcut().catch(report);
+  });
+  showShortcut().catch(report);
 }

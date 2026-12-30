@@ -3,6 +3,8 @@
 Copy the texts as they are. When the extension changes, change them here first.
 How to publish is in [PUBLISHING.md](PUBLISHING.md).
 
+The page of the extension: <https://chromewebstore.google.com/detail/splitviewnavigator/ffdphmhbnpcodkphhfpibdgifnadloch>
+
 ## Store listing
 
 **Name** and **summary** come from the manifest:
@@ -21,9 +23,11 @@ Split view is great until you want to change one of the two pages. SplitViewNavi
 WHAT YOU CAN DO
 • Put any tab on either side of the split view. The tab it replaces stays open.
 • Start a split view from the list, with the tab you are reading.
-• Open a new tab directly on the left or on the right.
+• Open a new tab directly on the left or on the right, or a new incognito window.
+• See which tabs play a sound and silence them, or reload a tab without leaving your page.
 • Right click on a link and open it in the other pane, without losing your place.
 • Go back to a split view with one click, or leave it with a double click.
+• Do it all from the keyboard, with a shortcut of your choice: go to the list, search, press Enter.
 • Search the tabs by title or address, drag them in the order you like, close them.
 
 A LIST THAT STAYS OUT OF THE WAY

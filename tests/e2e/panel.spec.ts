@@ -331,3 +331,60 @@ test.describe('new tab opened by a page', () => {
     expect(await desk.strip()).toBe('l*[ r] x c');
   });
 });
+
+test.describe('reload, sound and incognito', () => {
+  test('reloads a tab without showing it', async ({ desk }) => {
+    await desk.setUp('l*[ r] x');
+    const panel: Page = await desk.openPanel();
+    await desk.page('x').evaluate((): void => {
+      document.body.dataset['old'] = 'yes';
+    });
+    await expect(row(panel, 'x').getByRole('button', { name: 'Reload' })).toBeHidden();
+    await row(panel, 'x').hover();
+    await row(panel, 'x').getByRole('button', { name: 'Reload' }).click();
+    await expect.poll((): Promise<string | undefined> => desk.page('x').evaluate((): string | undefined => document.body.dataset['old'])).toBeUndefined();
+    await expectStrip(desk, 'l*[ r] x');
+  });
+
+  test('silences a tab that plays, and lets it play again', async ({ desk }) => {
+    await desk.setUp('a* x');
+    const panel: Page = await desk.openPanel();
+    const mute: Locator = row(panel, 'x').getByRole('button', { name: 'Mute', exact: true });
+    const unmute: Locator = row(panel, 'x').getByRole('button', { name: 'Unmute' });
+    await expect(mute).toBeHidden();
+    await desk.page('x').evaluate(async (): Promise<void> => {
+      const audio: AudioContext = new AudioContext();
+      const tone: OscillatorNode = audio.createOscillator();
+      tone.connect(audio.destination);
+      tone.start();
+      await audio.resume();
+    });
+    await mute.click();
+    await expect(unmute).toBeVisible();
+    expect(await desk.isMuted('x')).toBe(true);
+    await unmute.click();
+    await expect(mute).toBeVisible();
+    expect(await desk.isMuted('x')).toBe(false);
+    await expectStrip(desk, 'a* x');
+  });
+
+  test('opens one incognito window, and leaves the tabs alone', async ({ desk }) => {
+    await desk.setUp('l*[ r] x');
+    const panel: Page = await desk.openPanel();
+    const before: number = await desk.profiles();
+    await panel.getByRole('button', { name: 'New incognito window' }).dblclick();
+    await expect.poll((): Promise<number> => desk.profiles()).toBe(before + 1);
+    await expect(panel.locator('#message')).toBeHidden();
+    await expectStrip(desk, 'l*[ r] x');
+  });
+
+  test('says when the browser does not allow incognito', async ({ desk }) => {
+    await desk.setUp('a*');
+    const panel: Page = await desk.openPanel();
+    await panel.evaluate((): void => {
+      chrome.windows.create = ((): Promise<never> => Promise.reject(new Error('Incognito mode is disabled.')));
+    });
+    await panel.getByRole('button', { name: 'New incognito window' }).click();
+    await expect(panel.locator('#message')).toContainText('incognito');
+  });
+});

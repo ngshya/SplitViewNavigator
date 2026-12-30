@@ -38,12 +38,14 @@ window beside the browser or in the side panel, where one click puts a tab on ei
 | `src/core/dock.ts` | Where the list and the browser go on the screen. Pure |
 | `src/browser/list-window.ts`, `src/panel/follow.ts` | The window of the list: opens and closes it, keeps it beside the browser |
 | `src/browser/windows.ts`, `store.ts` | Reads and moves the windows; what is remembered |
+| `src/browser/shortcut.ts`, `src/panel/keyboard.ts` | The keys of the shortcut, and the list without the mouse |
 | `src/browser/turns.ts` | One change at a time among panels and service worker |
 | `src/panel` | The page. `panel.ts` connects the parts, `list.ts` draws, `drag.ts` drags |
 | `src/background.ts` | Service worker: what works also when the panel is closed |
 | `tests/fake-tabs.ts` | An imitation of the tab strip, with a short notation |
 | `tests/e2e` | The panel in a real Chromium |
 | `scripts` | Build, package, release |
+| `extras/hover-focus` | A small macOS app, apart from the extension and never in its package. Its README says why. `swift test` and `scripts/build-app.sh` work only on a Mac |
 | `LICENSE`, `LICENSING.md` | The license, written for this project, and its summary. Changing the terms needs the owner's agreement |
 | `docs/store`, `PRIVACY.md` | Texts and images for the Chrome Web Store. Update them when permissions, data or features change |
 | `docs/icon.svg`, `icon-small.svg` | The drawings of `public/icons`: the small one is for 16 pixels |
@@ -80,7 +82,9 @@ case, and what the browser was seen to do. Read it before changing a rule.
 - The service worker cannot read `localStorage`. What it needs is in IndexedDB, because `chrome.storage` would be one more permission.
 - `--window-size` and `--window-position` also decide the bounds of the windows opened later. Do not use them in tests of the windows.
 - A tiling window manager puts back every window that the extension places. Do not insist: `follow.ts` gives up, and `startTiler` in the tests imitates it.
+- On macOS a window that is not in use does not see the mouse, and the first click only wakes it. No extension can change this: see `extras/hover-focus`.
 - An extension learns the size of a screen only from a page that is in it, or with one more permission.
+- Without a screen the browser says that every window has the focus. Tests record which window is asked for, and the real focus is tried on a virtual screen.
 - Two entries of an extension in a menu become a submenu. Keep one.
 - Only the full Chromium loads extensions, not the headless shell: the tests use `channel: 'chromium'`.
 
