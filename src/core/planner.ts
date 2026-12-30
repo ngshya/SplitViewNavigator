@@ -20,7 +20,7 @@ export function plan(tabs: Snapshot, action: TabAction): Step[] {
   if (tab === undefined) return [];
   switch (action.type) {
     case 'place':
-      return planPlace(tabs, tab, action.side);
+      return planPlace(tabs, tab, action.side, action.besideId);
     case 'replace':
       return planReplace(tabs, tab, action.targetId);
     case 'open':
@@ -93,8 +93,9 @@ export function dropPlace(tabs: Snapshot, tabId: number, beforeId: number | null
 }
 
 /** The side buttons. The cases A to E are described in docs/BEHAVIOUR.md. */
-function planPlace(tabs: Snapshot, x: TabInfo, side: Side): Step[] {
-  const active: TabInfo | undefined = tabs.find((t: TabInfo): boolean => t.active);
+function planPlace(tabs: Snapshot, x: TabInfo, side: Side, besideId?: number): Step[] {
+  // The tab to join: the active one, unless the action names another.
+  const active: TabInfo | undefined = tabs.find((t: TabInfo): boolean => (besideId === undefined ? t.active : t.id === besideId));
   if (active === undefined) return [];
 
   // Case C: X is in the visible split.
