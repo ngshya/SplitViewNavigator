@@ -57,7 +57,7 @@ enum WindowFocus {
         _ name: String, of element: AXUIElement, as type: AXValueType, into value: inout Value
     ) -> Bool {
         guard let found = attribute(name, of: element), CFGetTypeID(found) == AXValueGetTypeID() else { return false }
-        return AXValueGetValue(found as! AXValue, type, &value)
+        return withUnsafeMutablePointer(to: &value) { AXValueGetValue(found as! AXValue, type, $0) }
     }
 
     private static func attribute(_ name: String, of element: AXUIElement) -> CFTypeRef? {

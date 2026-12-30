@@ -9,6 +9,10 @@ Every merge into `main` publishes a release. Nothing else does.
 5. Open a pull request from `develop` to `main`. The `verify` check also makes sure that the version is new and has notes.
 6. Merge it. After the checks run once more, the release appears with its zip and the tag `v0.2.0`.
 
+`HoverFocus.zip`, the macOS app of `extras/hover-focus`, is added to the release a few
+minutes later. If GitHub has no free Mac, the release stays without it: run the failed
+jobs of the workflow again.
+
 If the release fails after the merge, nothing is published: run the workflow
 again, or repair it on `develop` with a new pull request.
 

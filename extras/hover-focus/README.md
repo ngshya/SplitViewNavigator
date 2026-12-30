@@ -42,25 +42,32 @@ It also leaves everything as it is:
 The menu has the wait (100 ms at the start), the browsers (Brave and Chrome at the
 start, also Chromium and Edge) and the opening at login.
 
-## Build it
+## Install
 
-It needs macOS 13 or later and the tools of Apple (`xcode-select --install`).
+It needs macOS 13 or later.
 
-```bash
-./scripts/build-app.sh
-```
+1. Download [HoverFocus.zip](https://github.com/ngshya/SplitViewNavigator/releases/latest/download/HoverFocus.zip) from the last release and open it.
+2. Move `HoverFocus.app` to **Applications** and open it.
+3. macOS stops it, because the app is not registered with Apple. Go to **System Settings > Privacy & Security**, choose **Open Anyway**, and confirm.
+4. Allow it in **System Settings > Privacy & Security > Accessibility**.
+5. Click on a page, then rest the mouse on the list: the row should light up without a click.
 
-1. Move `HoverFocus.app` to **Applications** and open it.
-2. Allow it in **System Settings > Privacy & Security > Accessibility**.
-3. Click on a page, then rest the mouse on the list: the row should light up without a click.
-
-After a new build, macOS may forget the permission. Remove HoverFocus from that
+After an update, macOS may forget the permission. Remove HoverFocus from that
 list with the minus button, and allow it again.
 
 If it does nothing, start it from the terminal: it says what it decides, and why.
 
 ```bash
 /Applications/HoverFocus.app/Contents/MacOS/HoverFocus --verbose
+```
+
+## Build it
+
+It needs the tools of Apple (`xcode-select --install`). An app built on your own Mac
+skips step 3.
+
+```bash
+./scripts/build-app.sh
 ```
 
 ## Privacy

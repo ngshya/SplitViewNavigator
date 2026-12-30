@@ -19,7 +19,7 @@ may not hold. See [what to expect, with AeroSpace as an example](docs/TILING-WIN
 
 **Two clicks on macOS.** There a window that is not in use does not see the mouse, so the
 first click on the list only wakes it. An extension cannot change this. A small separate
-app can, and its source is in [extras/hover-focus](extras/hover-focus/README.md).
+app can: see [HoverFocus](extras/hover-focus/README.md).
 
 ![Choosing the side of a tab from the list](docs/store/images/screenshot-2.jpg)
 
