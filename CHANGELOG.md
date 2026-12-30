@@ -3,6 +3,10 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.5.4
+
+- The extension is on the [Chrome Web Store](https://chromewebstore.google.com/detail/splitviewnavigator/ffdphmhbnpcodkphhfpibdgifnadloch), with automatic updates. The extension itself does not change.
+
 ## 0.5.3
 
 - A new tab, or a link for the other pane, enters the split view also when another extension shows it a moment later. Before, at times it stayed in the full window.
