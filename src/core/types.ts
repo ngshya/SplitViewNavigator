@@ -29,8 +29,11 @@ export type Snapshot = readonly TabInfo[];
 
 /** What the user asks for on a tab that exists. */
 export type TabAction =
-  /** Put a tab on one side of the visible split, or create the split. */
-  | { readonly type: 'place'; readonly tabId: number; readonly side: Side }
+  /**
+   * Put a tab on one side of the visible split, or create the split. With
+   * `besideId` it is the split of that tab, whatever tab is in view.
+   */
+  | { readonly type: 'place'; readonly tabId: number; readonly side: Side; readonly besideId?: number }
   /** Put a tab in the pane of another one, if that one is in a split. */
   | { readonly type: 'replace'; readonly tabId: number; readonly targetId: number }
   /** Show a tab. A tab in a split brings its split into view. */

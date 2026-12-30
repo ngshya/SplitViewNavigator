@@ -1,21 +1,128 @@
-MIT License
+SplitViewNavigator Non-Commercial Share-Alike License
+Version 1.0
 
 Copyright (c) 2026 ngshya
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+In short (this paragraph is a summary and not part of the terms): you may use,
+change and share this software for free for non-commercial purposes. If you
+share it or something made from it, you must give the source code, under this
+same license. For commercial purposes you need a separate agreement.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+
+1. Words used here
+
+"Software" means the source code, the documents and the other files that the
+licensor publishes with this license, and any part of them. Files marked with
+other terms keep those terms.
+
+"Licensor" means the holder of the copyright named above.
+
+"You" means the person or the organization that uses the rights given here.
+
+"Derived Work" means any work based on the Software or containing a part of it,
+for example a changed version, a translation to another programming language, or
+a program that includes some of its code.
+
+"Source Code" means the form of a work that is preferred for making changes to
+it, with the scripts and the settings needed to build and install it. Code that
+was minified, compiled or made hard to read is not Source Code.
+
+"Share" means to give a work, or access to it, to anyone else by any means:
+for example to publish it, to distribute it in a store, to send a copy, or to
+let others use it over a network. Giving a copy to someone who works on it only
+for You is not to Share.
+
+"Commercial Purpose" means any purpose mainly intended for, or directed to,
+commercial advantage or payment. For example:
+  a. selling the Software or a Derived Work, or asking payment for access to it;
+  b. making it part of a product or service that is sold, or that earns money
+     with advertising or with the data of its users;
+  c. using a Derived Work in the activity of a business.
+These are not Commercial Purposes by themselves: personal use, study, teaching,
+research without commercial aims, use by a charity, a school or a public body
+for its own tasks, and asking for donations that nobody is obliged to make.
+
+
+2. What You may do
+
+If You respect this license, the Licensor gives You a worldwide, free of charge,
+non-exclusive license to use, copy, change and Share the Software, and to make
+and Share Derived Works, for any purpose that is not a Commercial Purpose.
+
+This includes a license under the patents that the Licensor can license and
+that the Software, as the Licensor publishes it, would otherwise infringe.
+
+
+3. Use of the published extension
+
+Anyone may install and use the browser extension, unchanged and as the Licensor
+publishes it, for any purpose, also at work and inside a business. This section
+does not allow to sell it or to make it part of a product or service.
+
+
+4. When You Share
+
+If You Share the Software or a Derived Work, You must:
+  a. give a copy of this license, or a link to it, and keep the notices about
+     copyright and warranty;
+  b. name SplitViewNavigator, with a link to
+     https://github.com/ngshya/SplitViewNavigator, in a way that does not
+     suggest that the Licensor supports You or Your work;
+  c. say clearly that You changed it, if You did, and when;
+  d. license the whole Derived Work to everyone who receives it under this same
+     license, this version or a later one published by the Licensor;
+  e. give the complete Source Code of what You Share, free of charge, either
+     together with it or from a public address written next to it, for as long as
+     You Share it and for at least one year after;
+  f. not add terms, or technical means, that stop others from doing what this
+     license allows.
+
+Independent works that are only stored or distributed beside the Software, and
+do not contain any part of it, are not touched by this section.
+
+If You only use the Software or a Derived Work, without Sharing it, You do not
+have to publish anything.
+
+
+5. Commercial Purposes
+
+This license does not allow any use for a Commercial Purpose, except as written
+in section 3. For it You need a separate written agreement with the Licensor. The
+file LICENSING.md says how to ask.
+
+
+6. Those who receive the work from You
+
+Everyone who receives the Software from You also receives this license to it from
+the Licensor. You cannot give others more rights to it than this license gives.
+
+
+7. What this license does not limit
+
+This license does not limit the rights that the law gives You without the
+permission of the Licensor, such as the exceptions to copyright. It gives no right
+to use the name or the icon of SplitViewNavigator, except to say where the
+Software comes from.
+
+
+8. End of the license
+
+If You break this license, Your rights under it end. They come back if You repair
+the violation within 30 days from when You learn of it, unless You had already
+broken the license before. The rights of those who received the work from You do
+not end, as long as they respect this license.
+
+
+9. No warranty and no liability
+
+As far as the law allows, the Software is given as it is, without any warranty,
+and the Licensor is not liable for any damage that comes from the Software or
+from this license, under any legal theory. Nothing here excludes a liability that
+the law does not allow to exclude.
+
+
+10. If a part is not valid
+
+If a part of this license is not valid or cannot be applied, it is to be read in
+the nearest way that is valid, and the other parts stay in force.

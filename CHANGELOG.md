@@ -3,6 +3,11 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.5.3
+
+- A new tab, or a link for the other pane, enters the split view also when another extension shows it a moment later. Before, at times it stayed in the full window.
+- A new [license](https://github.com/ngshya/SplitViewNavigator/blob/main/LICENSING.md) instead of MIT. Using the extension stays free, also at work. The code can be used, changed and shared for purposes that are not commercial, and what is shared must come with its source code and the same license. For commercial use of the code, ask first. The versions before keep the MIT license.
+
 ## 0.5.2
 
 - A [security policy](https://github.com/ngshya/SplitViewNavigator/blob/main/SECURITY.md) says how to report a security problem in private. The extension itself does not change.

@@ -217,16 +217,18 @@ describe('new tab on a side', () => {
     expect(await after('l*[ r] c', newTab(null))).toBe('l[ r] c n*');
   });
 
-  it.each<[string, Action, string]>([
-    ['a b* c', newTab('left'), 'a n*[ b] c'],
-    ['a b* c', newTab('right'), 'a b[ n*] c'],
-    ['a l*[ r] c', newTab('left'), 'a n*[ r] l c'],
-    ['a b* c', { type: 'openLink', tabId: idOf('b'), url: 'https://x.example/', closeOld: false }, 'a b[ x*] c'],
-  ])('enters the split of %s also when something else shows the new tab at once', async (strip, action, expected) => {
-    const tabs: FakeTabs = new FakeTabs(strip);
-    tabs.showsNewTabs = true;
-    expect(await createExecutor(tabs).run(action)).toEqual({ ok: true });
-    expect(tabs.toString()).toBe(expected);
+  describe.each([0, 1, 2, 3])('when something else shows the new tab after %i reads', (reads) => {
+    it.each<[string, Action, string]>([
+      ['a b* c', newTab('left'), 'a n*[ b] c'],
+      ['a b* c', newTab('right'), 'a b[ n*] c'],
+      ['a l*[ r] c', newTab('left'), 'a n*[ r] l c'],
+      ['a b* c', { type: 'openLink', tabId: idOf('b'), url: 'https://x.example/', closeOld: false }, 'a b[ x*] c'],
+    ])('it still enters the split of %s', async (strip, action, expected) => {
+      const tabs: FakeTabs = new FakeTabs(strip);
+      tabs.showsNewTabsAfter = reads;
+      expect(await createExecutor(tabs).run(action)).toEqual({ ok: true });
+      expect(tabs.toString()).toBe(expected);
+    });
   });
 });
 

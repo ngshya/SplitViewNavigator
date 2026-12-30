@@ -90,4 +90,7 @@ How the code is organised and which rules it follows: [AGENTS.md](AGENTS.md).
 
 ## License
 
-[MIT](LICENSE). The images that show pages of other sites have [their own terms](docs/store/PUBLISHING.md#the-images).
+The extension is free for everyone, also at work. The code is free for purposes that are
+not commercial, and what you share from it must come with its source code and the same
+[license](LICENSE). For commercial use of the code, ask first:
+[how you may use it](LICENSING.md). The images that show pages of other sites have [their own terms](docs/store/PUBLISHING.md#the-images).

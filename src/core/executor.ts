@@ -107,12 +107,13 @@ async function openLink(api: TabsApi, before: Snapshot, action: LinkAction): Pro
   if (action.closeOld && old !== undefined && !old.pinned) await api.close(old.id);
 }
 
-/** Puts a tab that was just opened on one side of the split of another tab. */
+/**
+ * Puts a tab that was just opened on one side of the split of another tab. It
+ * names that tab, because the one in view can change at any moment: another
+ * extension may show the new tab by itself.
+ */
 async function placeBeside(api: TabsApi, tabId: number, besideId: number, side: Side): Promise<void> {
-  // The side buttons work on the split in view. The other tab may be out of
-  // view, also because another extension showed the new one at once.
-  if (!find(await api.query(), besideId).active) await api.activate(besideId);
-  await follow(api, await api.query(), { type: 'place', tabId, side });
+  await follow(api, await api.query(), { type: 'place', tabId, side, besideId });
 }
 
 /**
