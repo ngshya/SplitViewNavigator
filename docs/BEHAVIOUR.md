@@ -37,6 +37,15 @@ space around the windows. From then on it does not touch the windows, not even
 when the list closes. The starting width and the side are then up to the manager:
 see [tiling window managers](TILING-WINDOW-MANAGERS.md).
 
+**The shortcut**, Ctrl+Shift+Y at first and Command+Shift+Y on macOS, opens the list
+or brings it to the front, ready to search. From the list it goes back to the page, and
+the list stays open. The user chooses other keys in a page of the browser, which the
+settings open: an extension cannot change them by itself. If another extension already has the
+same keys, the shortcut starts without any.
+
+**The keyboard.** The arrows move among the tabs, and Enter opens the chosen one and
+goes to the page. Enter in the search opens the first tab found.
+
 Each browser window has its own list. The side panel is still there, in the
 right-click menu of the icon.
 
@@ -178,6 +187,7 @@ Still to be tried by hand, in Brave and in Chrome:
 - [ ] The icon opens and closes the window of the list, on macOS and Windows too, from full screen and with more screens.
 - [x] With AeroSpace, a tiling window manager for macOS, the windows stay where it puts them. Tried in Brave.
 - [ ] On macOS, one click is enough to use the list when the browser has the focus, and the other way round.
+- [ ] The shortcut on macOS. Real keys were tried in Chromium 159 and Brave 1.101 on Linux.
 - [ ] The entry in the menu of a link, with the panel open and closed.
 - [ ] The panel works in Brave with compact vertical tabs.
 - [ ] What left and right mean in Brave with a split one above the other.
@@ -187,4 +197,4 @@ Still to be tried by hand, in Brave and in Chrome:
 ## Left out of the first version
 
 Pinning from the list, the name and colour of the groups, multiple selection, right-click menu, moving a tab
-to a new window, keyboard shortcuts, entries in the menu of the native strip.
+to a new window, entries in the menu of the native strip.

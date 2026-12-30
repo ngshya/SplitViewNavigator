@@ -41,6 +41,10 @@ opens a new incognito window.
 
 The field at the top searches titles and addresses. Esc empties it.
 
+**Keyboard.** Ctrl+Shift+Y, or Command+Shift+Y on macOS, goes to the list, and the same
+keys go back to the page. Write to search or use the arrows, then press Enter. You can
+choose other keys from the settings.
+
 **Links.** Right click on a link and choose **Open link in the other pane**. The
 page you are reading stays where it is, and the link opens beside it. This works
 also when the panel is closed.
@@ -56,6 +60,7 @@ of covering it. The page it came from stays open as a normal tab.
 - *When a link replaces a page*: keep the old tab open outside the split view, or close it. Pinned tabs are never closed.
 - *Side of the list window*: left or right of the browser. It changes at once.
 - *Starting width*: how wide the list opens the next time, from 100 to 800 pixels.
+- *Shortcut for the list*: opens the page of the browser where you choose the keys.
 
 ![The black theme and the settings](docs/store/images/screenshot-4.jpg)
 

@@ -27,6 +27,7 @@ WHAT YOU CAN DO
 • See which tabs play a sound and silence them, or reload a tab without leaving your page.
 • Right click on a link and open it in the other pane, without losing your place.
 • Go back to a split view with one click, or leave it with a double click.
+• Do it all from the keyboard, with a shortcut of your choice: go to the list, search, press Enter.
 • Search the tabs by title or address, drag them in the order you like, close them.
 
 A LIST THAT STAYS OUT OF THE WAY

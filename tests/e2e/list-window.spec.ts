@@ -210,3 +210,59 @@ test.describe('window of the list', () => {
     await closed;
   });
 });
+
+test.describe('shortcut and keyboard', () => {
+  test.beforeEach(async ({ desk }) => {
+    await desk.setUp('l*[ r] c d');
+  });
+
+  test('opens the list, ready to search, then goes back and forth', async ({ desk }) => {
+    const opened: Promise<Page> = desk.nextList();
+    await desk.pressShortcut('browser');
+    const list: Page = await opened;
+    await expect(list.locator('#search')).toBeFocused();
+    await row(list, 'c').locator('.open').focus();
+    await desk.recordFocus();
+    await desk.pressShortcut('list');
+    await expect.poll((): Promise<string[]> => desk.focusAsked()).toEqual(['normal']);
+    await desk.pressShortcut('browser');
+    await expect.poll((): Promise<string[]> => desk.focusAsked()).toEqual(['normal', 'popup']);
+    await expect(list.locator('#search')).toBeFocused();
+    expect(await desk.listCount()).toBe(1);
+  });
+
+  test('the arrows choose a tab and Enter opens it', async ({ desk }) => {
+    const list: Page = await desk.openList();
+    await expect(list.locator('#search')).toBeFocused();
+    for (let i: number = 0; i < 4; i++) await list.keyboard.press('ArrowDown');
+    await expect(row(list, 'd').locator('.open')).toBeFocused();
+    await list.keyboard.press('ArrowDown');
+    await list.keyboard.press('ArrowUp');
+    await expect(row(list, 'c').locator('.open')).toBeFocused();
+    await list.keyboard.press('Enter');
+    await expect.poll((): Promise<string> => desk.strip()).toBe('l[ r] c* d');
+  });
+
+  test('Enter in the search opens the first tab found', async ({ desk }) => {
+    const list: Page = await desk.openList();
+    await list.keyboard.press('Enter');
+    await list.keyboard.type('d');
+    await expect(row(list, 'c')).toBeHidden();
+    await list.keyboard.press('ArrowDown');
+    await expect(row(list, 'd').locator('.open')).toBeFocused();
+    await list.keyboard.press('ArrowUp');
+    await expect(list.locator('#search')).toBeFocused();
+    await list.keyboard.press('Enter');
+    await expect.poll((): Promise<string> => desk.strip()).toBe('l[ r] c d*');
+    await expect(list.locator('#search')).toHaveValue('');
+    await expect(row(list, 'c')).toBeVisible();
+  });
+
+  test('the settings show the shortcut and open the page to change it', async ({ desk }) => {
+    const list: Page = await desk.openList();
+    await list.locator('#gear').click();
+    await expect(list.locator('#shortcut')).toHaveText(/Shift.*Y/);
+    await list.locator('#shortcut').click();
+    await expect.poll((): Promise<boolean> => desk.hasTab('extensions/shortcuts')).toBe(true);
+  });
+});

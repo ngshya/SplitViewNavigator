@@ -38,6 +38,7 @@ window beside the browser or in the side panel, where one click puts a tab on ei
 | `src/core/dock.ts` | Where the list and the browser go on the screen. Pure |
 | `src/browser/list-window.ts`, `src/panel/follow.ts` | The window of the list: opens and closes it, keeps it beside the browser |
 | `src/browser/windows.ts`, `store.ts` | Reads and moves the windows; what is remembered |
+| `src/browser/shortcut.ts`, `src/panel/keyboard.ts` | The keys of the shortcut, and the list without the mouse |
 | `src/browser/turns.ts` | One change at a time among panels and service worker |
 | `src/panel` | The page. `panel.ts` connects the parts, `list.ts` draws, `drag.ts` drags |
 | `src/background.ts` | Service worker: what works also when the panel is closed |
@@ -83,6 +84,7 @@ case, and what the browser was seen to do. Read it before changing a rule.
 - A tiling window manager puts back every window that the extension places. Do not insist: `follow.ts` gives up, and `startTiler` in the tests imitates it.
 - On macOS a window that is not in use does not see the mouse, and the first click only wakes it. No extension can change this: see `extras/hover-focus`.
 - An extension learns the size of a screen only from a page that is in it, or with one more permission.
+- Without a screen the browser says that every window has the focus. Tests record which window is asked for, and the real focus is tried on a virtual screen.
 - Two entries of an extension in a menu become a submenu. Keep one.
 - Only the full Chromium loads extensions, not the headless shell: the tests use `channel: 'chromium'`.
 

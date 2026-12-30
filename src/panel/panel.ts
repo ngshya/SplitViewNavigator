@@ -2,7 +2,8 @@
  * The panel: connects the page, the tabs of its window and the executor.
  */
 import { createChromeTabs, onTabsChange } from '../browser/chrome-tabs';
-import { browserOf } from '../browser/list-window';
+import { browserOf, onReached } from '../browser/list-window';
+import { openShortcutPage } from '../browser/shortcut';
 import { inTurn } from '../browser/turns';
 import { openIncognito } from '../browser/windows';
 import { createExecutor, type Executor } from '../core/executor';
@@ -13,6 +14,7 @@ import type { TabsApi } from '../core/tabs-api';
 import type { Action, Result, Side, Snapshot, TabInfo } from '../core/types';
 import { get } from './dom';
 import { enableDrag } from './drag';
+import { enableKeyboard } from './keyboard';
 import { follow, type Follower } from './follow';
 import { createTabList, tabIdOf, type TabList } from './list';
 import { connectSettings } from './settings';
@@ -88,7 +90,9 @@ async function start(): Promise<void> {
     if (tabId === null) return;
     const button: Element | null = actionOf(event);
     if (button === null) {
-      run({ type: 'open', tabId });
+      // Who chooses with the keyboard wants to read the page, and has no mouse to reach it.
+      if (event.detail === 0) openAndLeave(tabId).catch(report);
+      else run({ type: 'open', tabId });
     } else if (button.classList.contains('close')) {
       run({ type: 'close', tabId });
     } else if (button.classList.contains('sound')) {
@@ -135,6 +139,14 @@ async function start(): Promise<void> {
     if (await perform({ type: 'newTab', side })) await chrome.windows.update(windowId, { focused: true });
   }
 
+  async function openAndLeave(tabId: number): Promise<void> {
+    if (!(await perform({ type: 'open', tabId }))) return;
+    search.value = '';
+    draw();
+    await chrome.windows.update(windowId, { focused: true });
+  }
+
+  enableKeyboard(search, listElement);
   enableDrag(listElement, {
     tabs: (): Snapshot => tabs,
     onDrop: (tabId: number, beforeId: number | null): void => {
@@ -167,6 +179,11 @@ let follower: Follower | null = null;
 async function findWindow(): Promise<number> {
   const beside: number | null = browserOf(location.search);
   if (beside !== null) {
+    onReached(beside, (): void => {
+      search.focus();
+      search.select();
+    });
+    search.focus();
     follower = await follow(beside, report);
     return beside;
   }
@@ -200,6 +217,9 @@ function report(error: unknown): void {
 
 connectSettings(get(document, '#settings', HTMLElement), {
   report,
+  onShortcut: (): void => {
+    openShortcutPage(browserOf(location.search)).catch(report);
+  },
   onSideChange: (side: ListSide): void => {
     follower?.changeSide(side);
   },

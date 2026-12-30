@@ -5,16 +5,15 @@ and the text below it becomes the page of the release.
 
 ## 0.6.0
 
+- A shortcut to go to the list and back: Ctrl+Shift+Y, or Command+Shift+Y on macOS. You choose other keys from the settings.
+- The list works without the mouse: write to search or use the arrows, then press Enter.
 - A speaker on the tabs that play a sound: one click silences them, another lets them play again.
 - A button to reload a tab without showing it. It appears while the mouse is on the row.
 - A button for a new incognito window, at the end of the line "New tab".
+- The extension is on the [Chrome Web Store](https://chromewebstore.google.com/detail/splitviewnavigator/ffdphmhbnpcodkphhfpibdgifnadloch), with automatic updates.
+- For macOS there is a small separate app, [HoverFocus](https://github.com/ngshya/SplitViewNavigator/tree/main/extras/hover-focus). It wakes the list when the mouse rests on it, so one click is enough. It is a first version. Download `HoverFocus.zip` below, and see its page for the steps.
 
 No new permission is needed.
-
-## 0.5.4
-
-- The extension is on the [Chrome Web Store](https://chromewebstore.google.com/detail/splitviewnavigator/ffdphmhbnpcodkphhfpibdgifnadloch), with automatic updates. The extension itself does not change.
-- For macOS there is a small separate app, [HoverFocus](https://github.com/ngshya/SplitViewNavigator/tree/main/extras/hover-focus). It wakes the list when the mouse rests on it, so one click is enough. It is a first version. Download `HoverFocus.zip` below, and see its page for the steps.
 
 ## 0.5.3
 
