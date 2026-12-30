@@ -1,33 +1,33 @@
 # How you may use SplitViewNavigator
 
-Copyright (c) 2026 ngshya.
+The terms are in the file `LICENSE`, the SplitViewNavigator Non-Commercial
+Share-Alike License. They were written for this project. This page is only a summary:
+if the two differ, `LICENSE` counts.
 
-SplitViewNavigator is licensed under the
-[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-license. The text that counts is in the file `LICENSE`, together with the additional
-permission below. The rest of this page is only a summary.
+| What you want to do | Allowed? |
+|---|---|
+| Use the extension, at home or at work | Yes |
+| Read, copy and change the code for purposes that are not commercial | Yes |
+| Share the code, or something made from it, for purposes that are not commercial | Yes, with the conditions below |
+| Sell it, put it in a paid product or service, or earn with its advertising | Only with an agreement |
+| Use a changed version in the activity of a business | Only with an agreement |
 
-## In short
+**When you share** the code or something made from it:
 
-- **You may** use, copy, change and share the code for purposes that are not commercial.
-- **You must** name SplitViewNavigator, link to its [repository](https://github.com/ngshya/SplitViewNavigator) and to the license, and say what you changed.
-- **What you make from it** must have the same license when you share it, so that others can change and share it again. Please publish its source code too.
-- **For commercial purposes** you need a separate agreement: see below.
+- give the complete source code, readable and free of charge;
+- keep the same license, so that others can change and share it again;
+- name SplitViewNavigator, link to its [repository](https://github.com/ngshya/SplitViewNavigator), and say what you changed.
 
-## Additional permission: using the extension at work
+If you do not share it, you do not have to publish anything.
 
-Anyone may install and use the extension, as it is published by its author, for any
-purpose, also at work and inside a company. This permission does not cover selling
-it, offering it as part of a product or service, or sharing changed versions: for
-these the license above holds.
+This is not an open source license in the usual sense, because it limits the
+commercial use.
 
 ## Commercial use
 
-To use the code for a commercial purpose, such as selling it or putting it in a
-product or service, ask first: open an
-[issue](https://github.com/ngshya/SplitViewNavigator/issues/new) with the title
-"Commercial license". Issues are public, so write only that you would like to talk,
-without private details.
+Ask first: open an [issue](https://github.com/ngshya/SplitViewNavigator/issues/new)
+with the title "Commercial license". Issues are public, so write only that you would
+like to talk, without private details.
 
 ## What has other terms
 

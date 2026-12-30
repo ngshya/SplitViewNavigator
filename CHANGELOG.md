@@ -5,7 +5,7 @@ and the text below it becomes the page of the release.
 
 ## 0.5.3
 
-- The license is now [CC BY-NC-SA 4.0](https://github.com/ngshya/SplitViewNavigator/blob/main/LICENSING.md) instead of MIT. Using the extension stays free, also at work. The code can be used, changed and shared for purposes that are not commercial, under the same license. For commercial use of the code, ask first. The versions before keep the MIT license.
+- A new [license](https://github.com/ngshya/SplitViewNavigator/blob/main/LICENSING.md) instead of MIT. Using the extension stays free, also at work. The code can be used, changed and shared for purposes that are not commercial, and what is shared must come with its source code and the same license. For commercial use of the code, ask first. The versions before keep the MIT license.
 
 ## 0.5.2
 
