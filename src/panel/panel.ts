@@ -4,6 +4,7 @@
 import { createChromeTabs, onTabsChange } from '../browser/chrome-tabs';
 import { browserOf } from '../browser/list-window';
 import { inTurn } from '../browser/turns';
+import { openIncognito } from '../browser/windows';
 import { createExecutor, type Executor } from '../core/executor';
 import type { ListSide } from '../core/list-options';
 import { createRefresher, type Refresher } from '../core/refresher';
@@ -90,7 +91,13 @@ async function start(): Promise<void> {
       run({ type: 'open', tabId });
     } else if (button.classList.contains('close')) {
       run({ type: 'close', tabId });
-    } else if (event.detail <= 1) {
+    } else if (button.classList.contains('sound')) {
+      run({ type: 'mute', tabId, muted: tabs.find((t: TabInfo): boolean => t.id === tabId)?.muted !== true });
+    } else if (event.detail > 1) {
+      // The first click was enough.
+    } else if (button.classList.contains('reload')) {
+      run({ type: 'reload', tabId });
+    } else {
       // The first click moves the rows, so the second click of a double click
       // could land on another tab. The keyboard reports 0.
       run({ type: 'place', tabId, side: button.classList.contains('left') ? 'left' : 'right' });
@@ -108,6 +115,13 @@ async function start(): Promise<void> {
     connectNewTab(button, side);
   }
   connectNewTab(get(newTab, '.open', HTMLButtonElement), null);
+  get(newTab, '.incognito', HTMLButtonElement).addEventListener('click', (event: MouseEvent): void => {
+    if (event.detail > 1) return;
+    openIncognito().catch((error: unknown): void => {
+      console.error(error);
+      showMessage('The browser did not open an incognito window. It may be turned off.');
+    });
+  });
 
   function connectNewTab(button: HTMLButtonElement, side: Side | null): void {
     button.addEventListener('click', (event: MouseEvent): void => {
@@ -161,7 +175,7 @@ async function findWindow(): Promise<number> {
   return id;
 }
 
-/** The side or close button that was clicked, or `null` for the rest of the row. */
+/** The button that was clicked, or `null` for the rest of the row. */
 function actionOf(event: MouseEvent): Element | null {
   return event.target instanceof Element ? event.target.closest('.action') : null;
 }

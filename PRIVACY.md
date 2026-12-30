@@ -1,6 +1,6 @@
 # Privacy policy of SplitViewNavigator
 
-Last change: 29 December 2026.
+Last change: 30 December 2026.
 
 **In short: SplitViewNavigator has no server. What it reads about your tabs is used
 on your device, to show the list and move the tabs, and is never sent to the
@@ -8,7 +8,7 @@ developer or sold.**
 
 ## What it reads
 
-- **The open tabs**: title, address, icon, position, and whether they are active, pinned, in a group or in a split view. They are needed to draw the list, search it and put a tab on the side you choose. They are read while the extension works, and not saved.
+- **The open tabs**: title, address, icon, position, and whether they are active, pinned, playing a sound, muted, in a group or in a split view. They are needed to draw the list, search it and put a tab on the side you choose. They are read while the extension works, and not saved.
 - **The address of a link**, only when you choose "Open link in the other pane" on it. It is used to open that link, and not saved.
 - **The position and size of the browser windows**, to place the list beside the browser.
 

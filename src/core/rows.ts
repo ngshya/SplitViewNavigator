@@ -15,6 +15,8 @@ export interface Row {
   /** Whether the tab is on screen: active, or beside the active one. */
   readonly inView: boolean;
   readonly pinned: boolean;
+  /** `null` when there is nothing to silence. */
+  readonly sound: 'playing' | 'muted' | null;
   /** Side of the split, or `null` outside a split. */
   readonly half: Side | null;
   /** Whether the side buttons have something to pair the tab with. */
@@ -44,6 +46,7 @@ export function rowsOf(tabs: Snapshot, search: string): Row[] {
       active: tab.active,
       inView: tab.active || mate?.active === true,
       pinned: tab.pinned,
+      sound: tab.muted ? 'muted' : tab.audible ? 'playing' : null,
       half: sideOf(tabs, tab),
       canPlace: !tab.active || mate !== undefined,
       matches: tab.title.toLowerCase().includes(wanted) || tab.url.toLowerCase().includes(wanted),

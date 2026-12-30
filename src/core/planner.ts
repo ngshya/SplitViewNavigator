@@ -30,6 +30,10 @@ export function plan(tabs: Snapshot, action: TabAction): Step[] {
       return [...unsplit(tab), { type: 'activate', tabId: tab.id }];
     case 'close':
       return [{ type: 'close', tabId: tab.id }];
+    case 'reload':
+      return [{ type: 'reload', tabId: tab.id }];
+    case 'mute':
+      return [{ type: 'mute', tabId: tab.id, muted: action.muted }];
     case 'reorder':
       return planReorder(tabs, tab, action.beforeId);
   }

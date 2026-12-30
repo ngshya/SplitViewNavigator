@@ -38,6 +38,12 @@ export function createChromeTabs(windowId: number): TabsApi {
     async close(tabId: number): Promise<void> {
       await chrome.tabs.remove(tabId);
     },
+    async reload(tabId: number): Promise<void> {
+      await chrome.tabs.reload(tabId);
+    },
+    async setMuted(tabId: number, muted: boolean): Promise<void> {
+      await chrome.tabs.update(tabId, { muted });
+    },
     async createSplit(leftId: number, rightId: number): Promise<void> {
       await chrome.tabs.createSplit([leftId, rightId]);
     },
@@ -76,6 +82,8 @@ function toTabInfo(tab: chrome.tabs.Tab): TabInfo[] {
       favIconUrl: tab.favIconUrl ?? null,
       active: tab.active,
       pinned: tab.pinned,
+      audible: tab.audible ?? false,
+      muted: tab.mutedInfo?.muted ?? false,
       groupId: tab.groupId,
       splitViewId: tab.splitViewId ?? NONE,
     },

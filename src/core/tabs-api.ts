@@ -24,6 +24,8 @@ export interface TabsApi {
   setPinned(tabId: number, pinned: boolean): Promise<void>;
   activate(tabId: number): Promise<void>;
   close(tabId: number): Promise<void>;
+  reload(tabId: number): Promise<void>;
+  setMuted(tabId: number, muted: boolean): Promise<void>;
   /** Joins two adjacent tabs. The sides follow the order of the strip. */
   createSplit(leftId: number, rightId: number): Promise<void>;
   unsplit(splitViewId: number): Promise<void>;

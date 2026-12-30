@@ -75,6 +75,11 @@ double click opens one tab only. It enters the split also when something else, s
 as another extension, shows every new tab at once: this is true for the links too. If the split cannot be made, the new tab is closed
 and the others are put back.
 
+The last button of the line opens a new incognito window. The browser never mixes the
+two kinds of tabs, so there is no side to choose. The extension does not see the tabs of
+that window, unless the user allows it in the page of the extensions. If the browser does not
+allow incognito, as at times at work, the panel says so.
+
 ## Rows
 
 | Situation | Click | Double click |
@@ -85,6 +90,17 @@ and the others are put back.
 
 The first click acts at once, without waiting for a second one. A double click
 on a side button acts once.
+
+**Reload** appears while the mouse or the keyboard is on the row. It loads the page
+again without showing it.
+
+**The speaker** appears on the tabs that play a sound, and silences them. It stays on a
+muted tab also in silence, to undo the choice.
+
+A list narrower than 170 pixels has no reload button, and below 140 no speaker.
+
+**Pinned tabs** have a dot before the title. **Groups** are respected by every action
+but not shown: their name and colour need one more permission.
 
 ## Links
 
@@ -170,5 +186,5 @@ Still to be tried by hand, in Brave and in Chrome:
 
 ## Left out of the first version
 
-Pin and mute, multiple selection, right-click menu, moving a tab
+Pinning from the list, the name and colour of the groups, multiple selection, right-click menu, moving a tab
 to a new window, keyboard shortcuts, entries in the menu of the native strip.

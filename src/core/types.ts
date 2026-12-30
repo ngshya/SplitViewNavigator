@@ -18,6 +18,9 @@ export interface TabInfo {
   readonly favIconUrl: string | null;
   readonly active: boolean;
   readonly pinned: boolean;
+  /** Whether it plays a sound. It stays true while the tab is muted. */
+  readonly audible: boolean;
+  readonly muted: boolean;
   /** Group of the tab, or {@link NONE}. */
   readonly groupId: number;
   /** Split of the tab, or {@link NONE}. */
@@ -41,6 +44,10 @@ export type TabAction =
   /** Show a tab in the full window, dissolving its split. */
   | { readonly type: 'isolate'; readonly tabId: number }
   | { readonly type: 'close'; readonly tabId: number }
+  /** Load the page of a tab again. */
+  | { readonly type: 'reload'; readonly tabId: number }
+  /** Silence a tab, or let it play again. */
+  | { readonly type: 'mute'; readonly tabId: number; readonly muted: boolean }
   /** Move a tab, or its whole pair, before another tab. `null` is the end. */
   | { readonly type: 'reorder'; readonly tabId: number; readonly beforeId: number | null };
 
@@ -83,7 +90,9 @@ export type Step =
     }
   | { readonly type: 'createSplit'; readonly leftId: number; readonly rightId: number }
   | { readonly type: 'activate'; readonly tabId: number }
-  | { readonly type: 'close'; readonly tabId: number };
+  | { readonly type: 'close'; readonly tabId: number }
+  | { readonly type: 'reload'; readonly tabId: number }
+  | { readonly type: 'mute'; readonly tabId: number; readonly muted: boolean };
 
 /** The outcome of an action. The message is meant for the user. */
 export type Result = { readonly ok: true } | { readonly ok: false; readonly message: string };

@@ -43,6 +43,17 @@ describe('rows', () => {
     expect(icon(null)).toBeNull();
   });
 
+  it('tells which tabs play a sound and which are muted', async () => {
+    const [tab] = await new FakeTabs('a*').query();
+    if (tab === undefined) throw new Error('No tab.');
+    const sound = (audible: boolean, muted: boolean): string | null | undefined => rowsOf([{ ...tab, audible, muted }], '')[0]?.sound;
+    expect(sound(false, false)).toBeNull();
+    expect(sound(true, false)).toBe('playing');
+    // A muted tab keeps its button also in silence, or it could not be undone.
+    expect(sound(true, true)).toBe('muted');
+    expect(sound(false, true)).toBe('muted');
+  });
+
   it('shows the address when there is no title', async () => {
     const [tab] = await new FakeTabs('a*').query();
     if (tab === undefined) throw new Error('No tab.');

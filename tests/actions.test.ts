@@ -261,3 +261,22 @@ describe('close', () => {
     expect(await after('a* b c', { type: 'close', tabId: idOf('b') })).toBe('a* c');
   });
 });
+
+describe('reload and sound', () => {
+  it.each<[Action, string]>([
+    [{ type: 'reload', tabId: idOf('x') }, 'reload(x)'],
+    [{ type: 'mute', tabId: idOf('x'), muted: true }, 'setMuted(x,true)'],
+    [{ type: 'mute', tabId: idOf('x'), muted: false }, 'setMuted(x,false)'],
+  ])('%o changes nothing else', async (action, call) => {
+    const tabs: FakeTabs = new FakeTabs('l*[ r] x#1');
+    expect(await createExecutor(tabs).run(action)).toEqual({ ok: true });
+    expect(tabs.calls).toEqual([call]);
+    expect(tabs.toString()).toBe('l*[ r] x#1');
+  });
+
+  it('does nothing on a tab that was closed', async () => {
+    const tabs: FakeTabs = new FakeTabs('a*');
+    expect(await createExecutor(tabs).run({ type: 'reload', tabId: idOf('x') })).toEqual({ ok: true });
+    expect(tabs.calls).toEqual([]);
+  });
+});

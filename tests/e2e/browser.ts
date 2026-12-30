@@ -7,7 +7,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
-import { test as base, chromium, type BrowserContext, type Locator, type Page, type Worker } from '@playwright/test';
+import { test as base, chromium, type BrowserContext, type CDPSession, type Locator, type Page, type Worker } from '@playwright/test';
 
 /**
  * The pages of the site, one for each letter. They are written before, so that
@@ -246,6 +246,27 @@ export class Desk {
     await this.worker.evaluate((windowId: number): Promise<void> => chrome.windows.remove(windowId), this.windowId);
   }
 
+  public async isMuted(name: string): Promise<boolean> {
+    return this.worker.evaluate(
+      async ([title, windowId]: [string, number]): Promise<boolean> =>
+        (await chrome.tabs.query({ windowId })).find((t) => t.title === title)?.mutedInfo?.muted === true,
+      [name, this.windowId] as [string, number],
+    );
+  }
+
+  /**
+   * How many profiles have a page open. An incognito window has its own, and the
+   * extension cannot see it: only the browser can tell.
+   */
+  public async profiles(): Promise<number> {
+    const page: Page | undefined = this.context.pages()[0];
+    if (page === undefined) throw new Error('No page.');
+    const session: CDPSession = await this.context.newCDPSession(page);
+    const { targetInfos } = await session.send('Target.getTargets');
+    await session.detach();
+    return new Set(targetInfos.filter((t): boolean => t.type === 'page').map((t) => t.browserContextId)).size;
+  }
+
   /** The page that shows a tab. */
   public page(name: string): Page {
     const page: Page | undefined = this.context.pages().find((p: Page): boolean => p.url() === `${this.site}/${name}`);
@@ -307,7 +328,10 @@ export const test = base.extend<{ desk: Desk }>({
       ...(process.env['CHROMIUM_PATH'] === undefined ? {} : { executablePath: process.env['CHROMIUM_PATH'] }),
       headless: true,
       viewport: null,
+      // With this argument of Playwright no tab is ever reported as playing.
+      ignoreDefaultArgs: ['--mute-audio'],
       args: [
+        '--disable-audio-output',
         // Two screens, side by side.
         '--screen-info={1400x800}{1400x800}',
         `--disable-extensions-except=${DIST}`, `--load-extension=${DIST}`,

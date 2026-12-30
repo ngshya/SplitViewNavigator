@@ -159,6 +159,10 @@ async function execute(api: TabsApi, step: Step): Promise<void> {
       return api.activate(step.tabId);
     case 'close':
       return api.close(step.tabId);
+    case 'reload':
+      return api.reload(step.tabId);
+    case 'mute':
+      return api.setMuted(step.tabId, step.muted);
   }
 }
 
@@ -227,6 +231,8 @@ function withRetries(api: TabsApi, wait: (milliseconds: number) => Promise<void>
     setPinned: (id: number, pinned: boolean): Promise<void> => retry(() => api.setPinned(id, pinned)),
     activate: (id: number): Promise<void> => retry(() => api.activate(id)),
     close: (id: number): Promise<void> => retry(() => api.close(id)),
+    reload: (id: number): Promise<void> => retry(() => api.reload(id)),
+    setMuted: (id: number, muted: boolean): Promise<void> => retry(() => api.setMuted(id, muted)),
     createSplit: (left: number, right: number): Promise<void> => retry(() => api.createSplit(left, right)),
     unsplit: (splitViewId: number): Promise<void> => retry(() => api.unsplit(splitViewId)),
   };

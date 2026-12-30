@@ -95,6 +95,12 @@ function fill(element: HTMLLIElement, row: Row, options: DrawOptions): void {
     showIcon(element, true);
   }
 
+  const sound: HTMLButtonElement = get(element, '.sound', HTMLButtonElement);
+  sound.hidden = row.sound === null;
+  sound.classList.toggle('muted', row.sound === 'muted');
+  sound.title = row.sound === 'muted' ? 'Unmute' : 'Mute';
+  sound.setAttribute('aria-label', sound.title);
+
   for (const side of ['left', 'right'] as const) {
     const button: HTMLButtonElement = get(element, `.${side}`, HTMLButtonElement);
     button.disabled = !options.canSplit || !row.canPlace;

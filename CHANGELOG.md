@@ -3,6 +3,14 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.6.0
+
+- A speaker on the tabs that play a sound: one click silences them, another lets them play again.
+- A button to reload a tab without showing it. It appears while the mouse is on the row.
+- A button for a new incognito window, at the end of the line "New tab".
+
+No new permission is needed.
+
 ## 0.5.4
 
 - The extension is on the [Chrome Web Store](https://chromewebstore.google.com/detail/splitviewnavigator/ffdphmhbnpcodkphhfpibdgifnadloch), with automatic updates. The extension itself does not change.
