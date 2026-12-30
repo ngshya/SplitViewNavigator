@@ -3,8 +3,8 @@
 A small app for the menu bar of macOS. When the mouse rests on a window of Brave
 or Chrome, that window gets the focus, so the next click works at once.
 
-**State: a first version.** It is compiled and its rules are tested on every
-change, but nobody has used it on a real desktop yet.
+**State: a first version.** It works in Brave on macOS. Its rules are tested on every
+change.
 
 ## Why it is here
 
@@ -41,6 +41,10 @@ It also leaves everything as it is:
 
 The menu has the wait (100 ms at the start), the browsers (Brave and Chrome at the
 start, also Chromium and Edge) and the opening at login.
+
+**Hide This Icon** takes the icon away from the menu bar, and the app keeps working. To
+see it again, open HoverFocus from Applications. The icon also comes back by itself when
+the app starts without the Accessibility permission.
 
 ## Install
 

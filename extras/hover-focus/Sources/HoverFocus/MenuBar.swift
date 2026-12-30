@@ -19,6 +19,12 @@ final class MenuBar: NSObject, NSMenuDelegate {
         showState()
     }
 
+    /// Puts the icon back, for example when the user opens the app again.
+    func showIcon() {
+        settings.showsIcon = true
+        showState()
+    }
+
     /// The menu is written again each time it opens, so it is never out of date.
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
@@ -35,6 +41,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
                   checked: settings.browsers.contains(browser.bundleId), value: browser.bundleId)
         }))
         menu.addItem(entry("Open at Login", #selector(toggleLogin), checked: SMAppService.mainApp.status == .enabled))
+        menu.addItem(entry("Hide This Icon…", #selector(hideIcon)))
         menu.addItem(.separator())
         menu.addItem(entry("Quit HoverFocus", #selector(quit)))
     }
@@ -57,6 +64,8 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     private func showState() {
         item.button?.appearsDisabled = !settings.isOn
+        // Without the permission the app does nothing, and only the icon can say so.
+        item.isVisible = settings.showsIcon || !WindowFocus.isAllowed()
     }
 
     private func changed() {
@@ -95,6 +104,18 @@ final class MenuBar: NSObject, NSMenuDelegate {
         } catch {
             NSAlert(error: error).runModal()
         }
+    }
+
+    @objc private func hideIcon() {
+        let alert = NSAlert()
+        alert.messageText = "Hide the icon?"
+        alert.informativeText = "HoverFocus keeps working. To see the icon again, open HoverFocus from Applications."
+        alert.addButton(withTitle: "Hide")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        settings.showsIcon = false
+        showState()
     }
 
     @objc private func quit() {

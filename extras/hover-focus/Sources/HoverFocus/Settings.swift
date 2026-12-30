@@ -10,6 +10,12 @@ final class Settings {
         set { store.set(newValue, forKey: "isOn") }
     }
 
+    /// Whether the icon is in the menu bar.
+    var showsIcon: Bool {
+        get { store.object(forKey: "showsIcon") as? Bool ?? true }
+        set { store.set(newValue, forKey: "showsIcon") }
+    }
+
     /// In milliseconds.
     var delay: Int {
         get {
