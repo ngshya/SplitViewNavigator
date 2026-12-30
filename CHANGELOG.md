@@ -3,6 +3,10 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.5.2
+
+- A [security policy](https://github.com/ngshya/SplitViewNavigator/blob/main/SECURITY.md) says how to report a security problem in private. The extension itself does not change.
+
 ## 0.5.1
 
 - A click on "New tab" opens a new tab in the full window.
