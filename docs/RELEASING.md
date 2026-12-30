@@ -20,7 +20,10 @@ A ruleset on `main`, active and without bypass:
 
 - restrict deletions, block force pushes;
 - require a pull request, with 0 approvals and only merge commits;
-- require the status check `verify`, from GitHub Actions. Leave "Require branches to be up to date" off: after each merge `main` has a merge commit that `develop` lacks, and the rule would ask to bring it back every time.
+- require the status check `verify`, from GitHub Actions. Leave "Require branches to be up to date" off: after each merge `main` has a merge commit that `develop` lacks, and the rule would ask to bring it back every time;
+- require the results of code scanning, from CodeQL.
+
+A ruleset on `develop`: restrict deletions, block force pushes. Direct pushes stay possible.
 
 Merge commits keep the history of the two branches together. With squash,
 `develop` and `main` would drift apart and conflict.

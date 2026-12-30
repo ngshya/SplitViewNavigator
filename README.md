@@ -71,6 +71,7 @@ permissions: `tabs`, to read titles, addresses and icons, `sidePanel`, and
 of the pages. The icons are loaded from the addresses that the sites
 give, as the browser does, so a site may receive a request for its icon.
 The whole text is in the [privacy policy](PRIVACY.md).
+To report a security problem in private, see the [security policy](SECURITY.md).
 
 ## Development
 
