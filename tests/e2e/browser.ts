@@ -9,6 +9,17 @@ import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { test as base, chromium, type BrowserContext, type Locator, type Page, type Worker } from '@playwright/test';
 
+/**
+ * The pages of the site, one for each letter. They are written before, so that
+ * nothing from the address of a request goes into a page.
+ */
+const PAGES: ReadonlyMap<string, string> = new Map(
+  Array.from('abcdefghijklmnopqrstuvwxyz', (name: string): [string, string] => [
+    `/${name}`,
+    `<title>${name}</title><h1>${name}</h1><a href="/x">same</a> <a href="/x" target="_blank">new</a>`,
+  ]),
+);
+
 const DIST: string = fileURLToPath(new URL('../../dist', import.meta.url));
 
 export class Desk {
@@ -281,9 +292,9 @@ export const test = base.extend<{ desk: Desk }>({
   // eslint-disable-next-line no-empty-pattern -- Playwright wants a pattern here.
   desk: async ({}, use): Promise<void> => {
     const server: Server = createServer((request: IncomingMessage, response: ServerResponse): void => {
-      const name: string = (request.url ?? '/').slice(1);
-      response.setHeader('content-type', 'text/html');
-      response.end(name === 'favicon.ico' ? '' : `<title>${name}</title><h1>${name}</h1><a href="/x">same</a> <a href="/x" target="_blank">new</a>`);
+      const page: string | undefined = PAGES.get(request.url ?? '');
+      response.writeHead(page === undefined ? 404 : 200, { 'content-type': 'text/html' });
+      response.end(page);
     });
     await new Promise<void>((done: () => void): void => {
       server.listen(0, '127.0.0.1', done);
