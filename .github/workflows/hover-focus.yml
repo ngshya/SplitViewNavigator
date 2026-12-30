@@ -11,7 +11,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    # The runners with an Apple chip were often all in use, and the job never started.
+    runs-on: macos-15-intel
     timeout-minutes: 15
     defaults:
       run:
