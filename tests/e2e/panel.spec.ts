@@ -375,8 +375,11 @@ test.describe('tools of the active tab', () => {
         document.body.dataset['old'] = 'yes';
       });
     }
+    // A page cannot be asked anything while it loads, so wait for the end.
+    const loaded: Promise<Page> = desk.page('l').waitForEvent('load');
     await tool(panel, 'Reload').click();
-    await expect.poll((): Promise<boolean> => isOld('l')).toBe(false);
+    await loaded;
+    expect(await isOld('l')).toBe(false);
     expect(await isOld('r')).toBe(true);
     await expectStrip(desk, 'l*[ r] c');
   });
