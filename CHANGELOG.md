@@ -5,7 +5,8 @@ and the text below it becomes the page of the release.
 
 ## 0.7.0
 
-- A button to enlarge one of the two tabs of a split view. It appears while the mouse is on the row. The other tab stays open, and its side button brings the split view back.
+- A bar for the active tab, under "New tab": enlarge it to the full window, reload it, or silence it. After enlarging, the other tab stays open and its side button brings the split view back.
+- The rows have fewer buttons and longer titles. The reload button is now in the bar, and the speaker of a tab that plays takes the place of its icon.
 
 ## 0.6.0
 

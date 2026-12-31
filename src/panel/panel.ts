@@ -18,6 +18,7 @@ import { enableKeyboard } from './keyboard';
 import { follow, type Follower } from './follow';
 import { createTabList, tabIdOf, type TabList } from './list';
 import { connectSettings } from './settings';
+import { createTools, type Tools } from './tools';
 
 /** Long enough to collect the events of one change, too short to notice. */
 const REFRESH_DELAY: number = 40;
@@ -42,11 +43,14 @@ async function start(): Promise<void> {
   /** Whether the next change comes from the panel itself. */
   let ownChange: boolean = false;
 
+  const tools: Tools = createTools(get(document, '#tools', HTMLElement), run);
+
   function draw(): void {
     const rows: Row[] = rowsOf(tabs, search.value);
     const filtered: boolean = search.value.trim() !== '';
     // With a filter the visible places are not the real ones.
     list.draw(rows, { canSplit: api.canSplit, canDrag: !filtered });
+    tools.draw(tabs);
     empty.hidden = rows.some((row: Row): boolean => row.matches);
   }
 
@@ -97,14 +101,8 @@ async function start(): Promise<void> {
       run({ type: 'close', tabId });
     } else if (button.classList.contains('sound')) {
       run({ type: 'mute', tabId, muted: tabs.find((t: TabInfo): boolean => t.id === tabId)?.muted !== true });
-    } else if (button.classList.contains('enlarge')) {
-      // The button goes away with the split, and the keyboard must not lose its place.
-      if (event.detail === 0) button.closest('.row')?.querySelector<HTMLElement>('.open')?.focus();
-      run({ type: 'isolate', tabId });
     } else if (event.detail > 1) {
       // The first click was enough.
-    } else if (button.classList.contains('reload')) {
-      run({ type: 'reload', tabId });
     } else {
       // The first click moves the rows, so the second click of a double click
       // could land on another tab. The keyboard reports 0.

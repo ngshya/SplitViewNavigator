@@ -89,6 +89,17 @@ two kinds of tabs, so there is no side to choose. The extension does not see the
 that window, unless the user allows it in the page of the extensions. If the browser does not
 allow incognito, as at times at work, the panel says so.
 
+## Tools of the active tab
+
+The bar under the line "New tab" acts on the active tab, the one in bold. The rows have only
+the buttons that each tab needs, so there is room for the titles.
+
+| Button | What happens |
+|---|---|
+| Enlarge | The same as the double click on the row: the tab fills the window, and the other one stays open next to it. The side button of the other tab makes the split again. Disabled when the tab is not in a split |
+| Reload | Loads the page again |
+| Speaker | Silences the tab, also before it plays, or lets it play again |
+
 ## Rows
 
 | Situation | Click | Double click |
@@ -100,17 +111,8 @@ allow incognito, as at times at work, the panel says so.
 The first click acts at once, without waiting for a second one. A double click
 on a side button acts once.
 
-**Enlarge** is on the two tabs of a split, while the mouse or the keyboard is on the row. It does
-what the double click does: the tab fills the window, and the other one stays open next to
-it. The side button of the other tab makes the split again.
-
-**Reload** appears while the mouse or the keyboard is on the row. It loads the page
-again without showing it.
-
-**The speaker** appears on the tabs that play a sound, and silences them. It stays on a
-muted tab also in silence, to undo the choice.
-
-In a list narrower than 210 pixels the tabs of a split have no reload button. A list narrower than 170 pixels has no enlarge and reload buttons, and below 140 no speaker.
+**The speaker** takes the place of the icon on the tabs that play a sound. A click silences
+them, whatever tab is in view. It stays on a muted tab also in silence, to undo the choice.
 
 **Pinned tabs** have a dot before the title. **Groups** are respected by every action
 but not shown: their name and colour need one more permission.

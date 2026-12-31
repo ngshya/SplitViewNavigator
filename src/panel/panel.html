@@ -54,6 +54,17 @@
         <svg viewBox="0 0 16 16" aria-hidden="true"><path class="frame" d="M1.5 7.5h13M4 7.5l1.2-4.5 2.8.8 2.8-.8L12 7.5M6.7 11.2q1.3-.9 2.6 0" /><circle class="frame" cx="4.6" cy="11.5" r="2" /><circle class="frame" cx="11.4" cy="11.5" r="2" /></svg>
       </button>
     </div>
+    <div id="tools" role="toolbar" aria-label="Active tab">
+      <button class="action enlarge" type="button" title="Show the active tab in the full window" aria-label="Enlarge" disabled>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="frame" d="M9.5 2.5h4v4m0-4-4.2 4.2M6.5 13.5h-4v-4m0 4 4.2-4.2" /></svg>
+      </button>
+      <button class="action reload" type="button" title="Reload the active tab" aria-label="Reload" disabled>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="frame" d="M13 8a5 5 0 1 1-1.5-3.6L13 6M13 2.8V6H9.8" /></svg>
+      </button>
+      <button class="action sound" type="button" title="Mute the active tab" aria-label="Mute" disabled>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="half" d="M2 6h2.5L8 3v10L4.5 10H2z" /><path class="frame waves" d="M10.3 6q1.4 2 0 4M12.3 4.2q2.8 3.8 0 7.6" /><path class="frame cross" d="m10.5 6 4 4m0-4-4 4" /></svg>
+      </button>
+    </div>
     <ul id="tabs" aria-label="Open tabs"></ul>
     <p id="empty" hidden>No tabs found.</p>
     <p id="message" role="status" hidden></p>
@@ -64,14 +75,8 @@
           <span class="icon"><img alt="" referrerpolicy="no-referrer" draggable="false" hidden /><span class="letter" aria-hidden="true"></span></span>
           <span class="title"></span>
         </button>
-        <button class="action enlarge" type="button" title="Show in the full window" aria-label="Show in the full window" hidden>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path class="frame" d="M9.5 2.5h4v4m0-4-4.2 4.2M6.5 13.5h-4v-4m0 4 4.2-4.2" /></svg>
-        </button>
         <button class="action sound" type="button" hidden>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path class="half" d="M2 6h2.5L8 3v10L4.5 10H2z" /><path class="frame waves" d="M10.3 6q1.4 2 0 4M12.3 4.2q2.8 3.8 0 7.6" /><path class="frame cross" d="m10.5 6 4 4m0-4-4 4" /></svg>
-        </button>
-        <button class="action reload" type="button" title="Reload" aria-label="Reload">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path class="frame" d="M13 8a5 5 0 1 1-1.5-3.6L13 6M13 2.8V6H9.8" /></svg>
         </button>
         <button class="action left" type="button" title="Put on the left" aria-label="Put on the left">
           <svg viewBox="0 0 16 16" aria-hidden="true"><rect class="frame" x="1.5" y="2.5" width="13" height="11" rx="2" /><path class="half" d="M8 2.5H3.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2H8z" /></svg>

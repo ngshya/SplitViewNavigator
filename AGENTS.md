@@ -40,7 +40,7 @@ window beside the browser or in the side panel, where one click puts a tab on ei
 | `src/browser/windows.ts`, `store.ts` | Reads and moves the windows; what is remembered |
 | `src/browser/shortcut.ts`, `src/panel/keyboard.ts` | The keys of the shortcut, and the list without the mouse |
 | `src/browser/turns.ts` | One change at a time among panels and service worker |
-| `src/panel` | The page. `panel.ts` connects the parts, `list.ts` draws, `drag.ts` drags |
+| `src/panel` | The page. `panel.ts` connects the parts, `list.ts` draws, `tools.ts` is the bar of the active tab, `drag.ts` drags |
 | `src/background.ts` | Service worker: what works also when the panel is closed |
 | `tests/fake-tabs.ts` | An imitation of the tab strip, with a short notation |
 | `tests/e2e` | The panel in a real Chromium |
