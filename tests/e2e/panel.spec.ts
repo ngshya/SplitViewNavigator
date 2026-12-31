@@ -332,26 +332,77 @@ test.describe('new tab opened by a page', () => {
   });
 });
 
-test.describe('reload, sound and incognito', () => {
-  test('reloads a tab without showing it', async ({ desk }) => {
-    await desk.setUp('l*[ r] x');
-    const panel: Page = await desk.openPanel();
-    await desk.page('x').evaluate((): void => {
-      document.body.dataset['old'] = 'yes';
+test.describe('tools of the active tab', () => {
+  /** A button of the bar above the list. */
+  function tool(panel: Page, name: string): Locator {
+    return panel.locator('#tools').getByRole('button', { name, exact: true });
+  }
+
+  for (const [before, after] of [['l*[ r] c', 'l* r c'], ['l[ r*] c', 'l r* c']] as const) {
+    test(`enlarge shows the active tab in the full window: ${before}`, async ({ desk }) => {
+      await desk.setUp(before);
+      const panel: Page = await desk.openPanel();
+      await tool(panel, 'Enlarge').dblclick();
+      await expectStrip(desk, after);
+      await expect(tool(panel, 'Enlarge')).toBeDisabled();
     });
-    await expect(row(panel, 'x').getByRole('button', { name: 'Reload' })).toBeHidden();
-    await row(panel, 'x').hover();
-    await row(panel, 'x').getByRole('button', { name: 'Reload' }).click();
-    await expect.poll((): Promise<string | undefined> => desk.page('x').evaluate((): string | undefined => document.body.dataset['old'])).toBeUndefined();
-    await expectStrip(desk, 'l*[ r] x');
+  }
+
+  test('one click on a side brings the split back, and enlarge works again', async ({ desk }) => {
+    await desk.setUp('l*[ r] c');
+    const panel: Page = await desk.openPanel();
+    await tool(panel, 'Enlarge').click();
+    await expectStrip(desk, 'l* r c');
+    await side(panel, 'r', 'right').click();
+    await expectStrip(desk, 'l[ r*] c');
+    await expect(tool(panel, 'Enlarge')).toBeEnabled();
   });
 
+  test('enlarge needs a split in view', async ({ desk }) => {
+    await desk.setUp('l[ r] c*');
+    const panel: Page = await desk.openPanel();
+    await expect(tool(panel, 'Reload')).toBeEnabled();
+    await expect(tool(panel, 'Enlarge')).toBeDisabled();
+  });
+
+  test('reload loads the active tab again, and no other', async ({ desk }) => {
+    await desk.setUp('l*[ r] c');
+    const panel: Page = await desk.openPanel();
+    const isOld = (title: string): Promise<boolean> =>
+      desk.page(title).evaluate((): boolean => document.body.dataset['old'] === 'yes');
+    for (const title of ['l', 'r']) {
+      await desk.page(title).evaluate((): void => {
+        document.body.dataset['old'] = 'yes';
+      });
+    }
+    await tool(panel, 'Reload').click();
+    await expect.poll((): Promise<boolean> => isOld('l')).toBe(false);
+    expect(await isOld('r')).toBe(true);
+    await expectStrip(desk, 'l*[ r] c');
+  });
+
+  test('mute silences the active tab also before it plays', async ({ desk }) => {
+    await desk.setUp('l*[ r] c');
+    const panel: Page = await desk.openPanel();
+    await tool(panel, 'Mute').click();
+    await expect(tool(panel, 'Unmute')).toBeVisible();
+    expect(await desk.isMuted('l')).toBe(true);
+    expect(await desk.isMuted('r')).toBe(false);
+    await tool(panel, 'Unmute').click();
+    await expect(tool(panel, 'Mute')).toBeVisible();
+    expect(await desk.isMuted('l')).toBe(false);
+  });
+});
+
+test.describe('sound and incognito', () => {
   test('silences a tab that plays, and lets it play again', async ({ desk }) => {
     await desk.setUp('a* x');
     const panel: Page = await desk.openPanel();
     const mute: Locator = row(panel, 'x').getByRole('button', { name: 'Mute', exact: true });
     const unmute: Locator = row(panel, 'x').getByRole('button', { name: 'Unmute' });
+    const icon: Locator = row(panel, 'x').locator('.icon');
     await expect(mute).toBeHidden();
+    await expect(icon).toBeVisible();
     await desk.page('x').evaluate(async (): Promise<void> => {
       const audio: AudioContext = new AudioContext();
       const tone: OscillatorNode = audio.createOscillator();
@@ -359,6 +410,9 @@ test.describe('reload, sound and incognito', () => {
       tone.start();
       await audio.resume();
     });
+    // The speaker takes the place of the icon, so the row has no button more.
+    await expect(mute).toBeVisible();
+    await expect(icon).toBeHidden();
     await mute.click();
     await expect(unmute).toBeVisible();
     expect(await desk.isMuted('x')).toBe(true);

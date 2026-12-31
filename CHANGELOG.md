@@ -3,6 +3,11 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.7.0
+
+- A bar for the active tab, under "New tab": enlarge it to the full window, reload it, or silence it. After enlarging, the other tab stays open and its side button brings the split view back.
+- The rows have fewer buttons and longer titles. The reload button is now in the bar, and the speaker of a tab that plays takes the place of its icon.
+
 ## 0.6.0
 
 - A shortcut to go to the list and back: Ctrl+Shift+Y, or Command+Shift+Y on macOS. You choose other keys from the settings.

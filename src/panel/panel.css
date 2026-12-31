@@ -156,6 +156,21 @@ header {
   height: 16px;
 }
 
+#tools {
+  display: flex;
+  gap: 4px;
+  margin: 2px 6px 0;
+}
+
+#tools .action {
+  flex: 1;
+  background: var(--hover);
+}
+
+#tools .action:hover:not(:disabled) {
+  background: var(--line);
+}
+
 #empty {
   margin: 0;
   padding: 14px;
@@ -320,36 +335,24 @@ button:focus-visible {
   opacity: 0.3;
 }
 
-/* It takes room from the title only when the row is in use. */
-.row:not(:hover, :focus-within) .reload {
-  display: none;
-}
-
-.sound {
+/* On a row the speaker stands on the icon of the site, and takes its place. */
+.row .sound {
+  position: absolute;
+  left: 3px;
   color: var(--accent);
 }
 
-.sound.muted {
+.row:has(.sound:not([hidden])) .icon {
+  visibility: hidden;
+}
+
+.row .sound.muted {
   color: var(--faint);
 }
 
 .sound:not(.muted) .cross,
 .sound.muted .waves {
   display: none;
-}
-
-/* A very narrow list keeps the title and the sides. */
-@media (max-width: 170px) {
-  .reload {
-    display: none;
-  }
-}
-
-/* Here it would cover the icon of the tab. */
-@media (max-width: 140px) {
-  .sound {
-    display: none;
-  }
 }
 
 /* The side where the tab already is. */

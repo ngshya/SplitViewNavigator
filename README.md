@@ -31,9 +31,12 @@ Each tab has these controls:
 | Click on the row | Opens the tab. If it belongs to a split view, brings the split view back |
 | Double click on the row | Dissolves the split view and opens the tab in the full window |
 | ↻ | Loads the page again. It appears while the mouse is on the row |
-| Speaker | Silences a tab that plays a sound, or lets it play again. Only the tabs with a sound have it |
+| Speaker | Silences a tab that plays a sound, or lets it play again. It takes the place of the icon |
 | ✕ | Closes the tab |
 | Drag | Changes the order. The two tabs of a split view move together |
+
+**Active tab.** The bar under "New tab" enlarges the active tab to the full window, reloads it
+or silences it. After enlarging, the side button of the other tab brings the split view back.
 
 **New tab.** The line above the list opens a new tab: in the full window from its
 name, or directly on the left or on the right of the page you are reading. Its last button

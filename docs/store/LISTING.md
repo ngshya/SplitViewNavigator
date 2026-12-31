@@ -24,9 +24,9 @@ WHAT YOU CAN DO
 • Put any tab on either side of the split view. The tab it replaces stays open.
 • Start a split view from the list, with the tab you are reading.
 • Open a new tab directly on the left or on the right, or a new incognito window.
-• See which tabs play a sound and silence them, or reload a tab without leaving your page.
+• See which tabs play a sound and silence them with one click.
 • Right click on a link and open it in the other pane, without losing your place.
-• Go back to a split view with one click, or leave it with a double click.
+• Go back to a split view with one click, or enlarge one of its two tabs to the full window.
 • Do it all from the keyboard, with a shortcut of your choice: go to the list, search, press Enter.
 • Search the tabs by title or address, drag them in the order you like, close them.
 
