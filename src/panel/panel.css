@@ -303,6 +303,26 @@ button:focus-visible {
   text-align: center;
 }
 
+svg.lock {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-right: -3px;
+  color: var(--accent);
+}
+
+/* Here it would go under the side buttons. */
+@media (max-width: 140px) {
+  svg.lock {
+    display: none;
+  }
+}
+
+.action.lock[aria-pressed='true'] .open-lock,
+.action.lock[aria-pressed='false'] .closed-lock {
+  display: none;
+}
+
 .title,
 #new-tab .name {
   overflow: hidden;

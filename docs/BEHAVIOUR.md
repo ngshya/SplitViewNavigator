@@ -97,6 +97,7 @@ the buttons that each tab needs, so there is room for the titles.
 | Button | What happens |
 |---|---|
 | Enlarge | The same as the double click on the row: the tab fills the window, and the other one stays open next to it. The side button of the other tab makes the split again. Disabled when the tab is not in a split |
+| Lock | The tab keeps its pane, see below. Pressed again, it unlocks, from either of the two tabs. Disabled when the tab is not in a split |
 | Reload | Loads the page again |
 | Speaker | Silences the tab, also before it plays, or lets it play again |
 
@@ -135,6 +136,28 @@ which always keep the old tab. Pinned tabs are never closed.
 Closing is the last step. If something fails before, the tabs are put back and
 the link stays open in a tab outside the split.
 
+## Locked tab
+
+One tab of a split can keep its pane. While that split is in view, what is opened goes
+in the other pane, the free one. A small padlock marks the tab in the
+list, unless the list is narrower than 140 pixels.
+
+| What is opened | Where it goes |
+|---|---|
+| A tab clicked in the list | The free pane. A tab of another split shows that split |
+| A new tab, from the list or with Ctrl+T | The free pane |
+| A link from another app | The free pane |
+| A link that asks for a new tab, from either page | The free pane |
+| "Open link in the other pane", from either page | The free pane. The page with the link stays open, also when it was there |
+| A tab in the background: middle click, Ctrl+click | It stays in the background |
+
+- The tab that goes out of the free pane stays open. It takes the place in the list of the tab that came in, or goes right after the split.
+- The buttons for the locked side are disabled on the tabs outside the split. The two tabs of the split can still swap, and the lock follows its tab.
+- While another tab fills the window, everything opens as usual. The browser says from which tab a new one was opened. When it does not, the tab seen last counts.
+- A double click still shows a tab in the full window. This dissolves the split.
+- The lock ends when it is removed, when the split is dissolved, also by closing its other tab, and when the browser restarts.
+- A plain click on a link inside the locked page changes that page, as always. To know of it the extension would need access to the sites.
+
 ## Tabs opened by a page
 
 Some links ask for a new tab, and so do some scripts. The browser shows that tab
@@ -142,7 +165,7 @@ in the full window, over the split. The extension puts it in the pane of the pag
 that opened it: `l*[ r] c` becomes `x*[ r] l c`.
 
 - The page that opened it always stays open, right after the split, whatever the setting for the links says: the user has not left it on purpose.
-- Outside a split nothing changes.
+- Outside a split nothing changes. With a locked tab its rules win.
 - Tabs that the user opens on purpose are left alone: Ctrl+T, middle click, Ctrl+click, a duplicated tab. So are the small windows opened by a page.
 
 ## Dragging

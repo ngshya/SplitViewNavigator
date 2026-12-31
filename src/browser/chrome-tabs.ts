@@ -84,6 +84,7 @@ function toTabInfo(tab: chrome.tabs.Tab): TabInfo[] {
       pinned: tab.pinned,
       audible: tab.audible ?? false,
       muted: tab.mutedInfo?.muted ?? false,
+      lastAccessed: tab.lastAccessed,
       groupId: tab.groupId,
       splitViewId: tab.splitViewId ?? NONE,
     },

@@ -6,6 +6,6 @@
  * @param name - What the task works on.
  * @param task - The work to do.
  */
-export async function inTurn<T>(name: 'tabs' | 'settings' | 'lists', task: () => Promise<T>): Promise<T> {
+export async function inTurn<T>(name: 'tabs' | 'settings' | 'lists' | 'locks', task: () => Promise<T>): Promise<T> {
   return await navigator.locks.request(name, task);
 }

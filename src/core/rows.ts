@@ -1,6 +1,7 @@
 /**
  * What the panel shows for each tab, worked out without touching the page.
  */
+import { freeSideOf } from './lock';
 import { mateOf, sideOf } from './planner';
 import type { Side, Snapshot, TabInfo } from './types';
 
@@ -21,6 +22,10 @@ export interface Row {
   readonly half: Side | null;
   /** Whether the side buttons have something to pair the tab with. */
   readonly canPlace: boolean;
+  /** Whether the tab keeps its pane of the split. */
+  readonly locked: boolean;
+  /** The side that the tab cannot take, because it is locked. */
+  readonly blocked: Side | null;
   /** Whether the tab matches the search. */
   readonly matches: boolean;
 }
@@ -33,8 +38,11 @@ const LOADABLE_ICON: RegExp = /^(https?:|data:image\/)/i;
  *
  * @param tabs - The tabs of the window.
  * @param search - The text to look for in titles and addresses.
+ * @param lockedId - The tab that keeps its pane, see `lock.ts`.
  */
-export function rowsOf(tabs: Snapshot, search: string): Row[] {
+export function rowsOf(tabs: Snapshot, search: string, lockedId: number | null = null): Row[] {
+  const free: Side | null = freeSideOf(tabs, lockedId);
+  const lockedSide: Side | null = free === null ? null : free === 'left' ? 'right' : 'left';
   const wanted: string = search.trim().toLowerCase();
   return tabs.map((tab: TabInfo): Row => {
     const mate: TabInfo | undefined = mateOf(tabs, tab);
@@ -49,6 +57,9 @@ export function rowsOf(tabs: Snapshot, search: string): Row[] {
       sound: tab.muted ? 'muted' : tab.audible ? 'playing' : null,
       half: sideOf(tabs, tab),
       canPlace: !tab.active || mate !== undefined,
+      locked: tab.id === lockedId && mate !== undefined,
+      // The two tabs of the split can still swap.
+      blocked: tab.active || mate?.active === true ? null : lockedSide,
       matches: tab.title.toLowerCase().includes(wanted) || tab.url.toLowerCase().includes(wanted),
     };
   });

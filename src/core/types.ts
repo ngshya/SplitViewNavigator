@@ -21,6 +21,8 @@ export interface TabInfo {
   /** Whether it plays a sound. It stays true while the tab is muted. */
   readonly audible: boolean;
   readonly muted: boolean;
+  /** When it was last in view, in milliseconds. */
+  readonly lastAccessed: number;
   /** Group of the tab, or {@link NONE}. */
   readonly groupId: number;
   /** Split of the tab, or {@link NONE}. */

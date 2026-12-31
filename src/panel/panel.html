@@ -58,6 +58,9 @@
       <button class="action enlarge" type="button" title="Show the active tab in the full window" aria-label="Enlarge" disabled>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path class="frame" d="M9.5 2.5h4v4m0-4-4.2 4.2M6.5 13.5h-4v-4m0 4 4.2-4.2" /></svg>
       </button>
+      <button class="action lock" type="button" title="Lock the active tab in its pane" aria-label="Lock" aria-pressed="false" disabled>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect class="half" x="3" y="7" width="10" height="7" rx="1.5" /><path class="frame open-lock" d="M5.3 7V4.6a2.7 2.7 0 0 1 5.2-1" /><path class="frame closed-lock" d="M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2" /></svg>
+      </button>
       <button class="action reload" type="button" title="Reload the active tab" aria-label="Reload" disabled>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path class="frame" d="M13 8a5 5 0 1 1-1.5-3.6L13 6M13 2.8V6H9.8" /></svg>
       </button>
@@ -73,6 +76,7 @@
       <li class="row" draggable="true">
         <button class="open" type="button">
           <span class="icon"><img alt="" referrerpolicy="no-referrer" draggable="false" hidden /><span class="letter" aria-hidden="true"></span></span>
+          <svg class="lock" viewBox="0 0 16 16" role="img" aria-label="Locked" hidden><rect class="half" x="3" y="7" width="10" height="7" rx="1.5" /><path class="frame" d="M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2" /></svg>
           <span class="title"></span>
         </button>
         <button class="action sound" type="button" hidden>

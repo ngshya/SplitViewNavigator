@@ -183,6 +183,16 @@ export class Desk {
     );
   }
 
+  /** Opens a page in view and not from the list, as another app does. */
+  public async openFromOutside(name: string): Promise<void> {
+    await this.worker.evaluate(
+      async ([url, windowId]: [string, number]): Promise<void> => {
+        await chrome.tabs.create({ url, windowId, active: true });
+      },
+      [`${this.site}/${name}`, this.windowId] as [string, number],
+    );
+  }
+
   /** From now on shows every new tab at once, as some other extensions do. */
   public async showNewTabs(): Promise<void> {
     await this.worker.evaluate((): void => {

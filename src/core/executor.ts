@@ -2,6 +2,7 @@
  * Runs the actions on the real tabs: one at a time, on fresh data, trying
  * again when the browser is busy and putting things back when it refuses.
  */
+import { respectLock } from './lock';
 import { mateOf, plan, sideOf } from './planner';
 import { restore } from './restore';
 import type { TabsApi } from './tabs-api';
@@ -33,6 +34,8 @@ export interface ExecutorOptions {
   readonly onBusyChange?: (busy: boolean) => void;
   /** Runs a task when no other page of the extension is changing the tabs. */
   readonly exclusive?: (task: () => Promise<Result>) => Promise<Result>;
+  /** Reads the tab that keeps its pane, see `lock.ts`. */
+  readonly lockedId?: () => Promise<number | null>;
   /** Replaces the pause between attempts in the tests. */
   readonly wait?: (milliseconds: number) => Promise<void>;
 }
@@ -55,7 +58,7 @@ export function createExecutor(api: TabsApi, options: ExecutorOptions = {}): Exe
       if (waiting++ === 0) options.onBusyChange?.(true);
       const result: Promise<Result> = queue.then(async (): Promise<Result> => {
         try {
-          return await exclusive((): Promise<Result> => perform(patient, action));
+          return await exclusive((): Promise<Result> => perform(patient, action, options.lockedId));
         } finally {
           if (--waiting === 0) options.onBusyChange?.(false);
         }
@@ -67,13 +70,15 @@ export function createExecutor(api: TabsApi, options: ExecutorOptions = {}): Exe
 }
 
 /** Runs one action from start to end. */
-async function perform(api: TabsApi, action: Action): Promise<Result> {
+async function perform(api: TabsApi, asked: Action, lockedId?: () => Promise<number | null>): Promise<Result> {
+  let action: Action = asked;
   const needsSplit: boolean = action.type === 'place' || action.type === 'openLink' || (action.type === 'newTab' && action.side !== null);
   if (needsSplit && !api.canSplit) return { ok: false, message: MESSAGES.noSplit };
   let before: Snapshot = [];
   try {
     // Never trust what the panel shows: it can be a moment behind.
     before = await api.query();
+    if (lockedId !== undefined) action = respectLock(before, await lockedId(), asked);
     if (action.type === 'openLink') await openLink(api, before, action);
     else if (action.type === 'newTab') await openNewTab(api, before, action);
     else await follow(api, before, action);
