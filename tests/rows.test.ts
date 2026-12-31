@@ -33,6 +33,16 @@ describe('rows', () => {
     expect(await found('nothing')).toEqual([]);
   });
 
+  it('asks the sites nothing for the icons of incognito tabs', async () => {
+    const [tab] = await new FakeTabs('a*').query();
+    if (tab === undefined) throw new Error('No tab.');
+    const icon = (favIconUrl: string): string | null | undefined =>
+      rowsOf([{ ...tab, incognito: true, favIconUrl }], '')[0]?.icon;
+    expect(icon('https://a.example/i.png')).toBeNull();
+    // This one is already here, so nothing is asked.
+    expect(icon('data:image/png;base64,AA')).toBe('data:image/png;base64,AA');
+  });
+
   it('accepts only icons that a page can load', async () => {
     const [tab] = await new FakeTabs('a*').query();
     if (tab === undefined) throw new Error('No tab.');

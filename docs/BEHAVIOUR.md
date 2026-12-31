@@ -89,6 +89,10 @@ two kinds of tabs, so there is no side to choose. The extension does not see the
 that window, unless the user allows it in the page of the extensions. If the browser does not
 allow incognito, as at times at work, the panel says so.
 
+When the user allows it, an incognito window has its own list, split and lock, as any other
+window. The list itself always belongs to the normal profile, so it does not ask the sites for the
+icons of incognito tabs: it shows the first letter of the title.
+
 ## Tools of the active tab
 
 The bar under the line "New tab" acts on the active tab, the one in bold. The rows have only

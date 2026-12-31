@@ -10,7 +10,7 @@ export interface Row {
   readonly id: number;
   readonly title: string;
   readonly url: string;
-  /** Address of the icon, or `null` when a page cannot load it. */
+  /** Address of the icon, or `null` when the list cannot or must not load it. */
   readonly icon: string | null;
   readonly active: boolean;
   /** Whether the tab is on screen: active, or beside the active one. */
@@ -33,6 +33,9 @@ export interface Row {
 /** Icons of the browser itself (`chrome://`) are refused inside a page. */
 const LOADABLE_ICON: RegExp = /^(https?:|data:image\/)/i;
 
+/** Icons that are already here: no request leaves. */
+const LOCAL_ICON: RegExp = /^data:image\//i;
+
 /**
  * Builds the rows of the list, one per tab and in the same order.
  *
@@ -50,7 +53,7 @@ export function rowsOf(tabs: Snapshot, search: string, lockedId: number | null =
       id: tab.id,
       title: tab.title === '' ? tab.url : tab.title,
       url: tab.url,
-      icon: tab.favIconUrl !== null && LOADABLE_ICON.test(tab.favIconUrl) ? tab.favIconUrl : null,
+      icon: iconOf(tab),
       active: tab.active,
       inView: tab.active || mate?.active === true,
       pinned: tab.pinned,
@@ -63,4 +66,13 @@ export function rowsOf(tabs: Snapshot, search: string, lockedId: number | null =
       matches: tab.title.toLowerCase().includes(wanted) || tab.url.toLowerCase().includes(wanted),
     };
   });
+}
+
+/**
+ * The list is never incognito, not even when its tabs are. It would ask the site
+ * for the icon from the normal profile, and leave it in the cache.
+ */
+function iconOf({ favIconUrl, incognito }: TabInfo): string | null {
+  const allowed: RegExp = incognito ? LOCAL_ICON : LOADABLE_ICON;
+  return favIconUrl !== null && allowed.test(favIconUrl) ? favIconUrl : null;
 }

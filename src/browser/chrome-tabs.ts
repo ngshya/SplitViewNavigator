@@ -80,6 +80,7 @@ function toTabInfo(tab: chrome.tabs.Tab): TabInfo[] {
       // A tab that is just opening has only the address it is going to.
       url: tab.url === undefined || tab.url === '' ? (tab.pendingUrl ?? '') : tab.url,
       favIconUrl: tab.favIconUrl ?? null,
+      incognito: tab.incognito,
       active: tab.active,
       pinned: tab.pinned,
       audible: tab.audible ?? false,

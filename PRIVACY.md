@@ -32,7 +32,8 @@ advertising and no code loaded from elsewhere.
 
 To show the icon of a tab, the browser loads it from the address given by the site
 of that tab. If the icon is not already in the cache of the browser, that site
-receives a normal request for an image, as when you visit it.
+receives a normal request for an image, as when you visit it. For incognito tabs, which
+the extension sees only if you allow it, no icon is asked for: the list shows a letter.
 
 ## Sharing
 
