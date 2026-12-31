@@ -321,7 +321,7 @@ button:focus-visible {
 }
 
 /* It takes room from the title only when the row is in use. */
-.row:not(:hover, :focus-within) .reload {
+.row:not(:hover, :focus-within) :is(.reload, .enlarge) {
   display: none;
 }
 
@@ -338,9 +338,17 @@ button:focus-visible {
   display: none;
 }
 
+/* With one button more, the rows of a split run out of space first. */
+@media (max-width: 210px) {
+  :is(.half-left, .half-right) .reload {
+    display: none;
+  }
+}
+
 /* A very narrow list keeps the title and the sides. */
 @media (max-width: 170px) {
-  .reload {
+  .reload,
+  .enlarge {
     display: none;
   }
 }

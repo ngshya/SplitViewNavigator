@@ -332,6 +332,48 @@ test.describe('new tab opened by a page', () => {
   });
 });
 
+test.describe('enlarge', () => {
+  const cases: [string, string, string, string][] = [
+    ['the active tab', 'l*[ r] c', 'l', 'l* r c'],
+    ['the other tab', 'l*[ r] c', 'r', 'l r* c'],
+    ['a tab of a split out of view', 'l[ r] c*', 'r', 'l r* c'],
+  ];
+  for (const [name, before, title, after] of cases) {
+    test(`shows in the full window ${name}`, async ({ desk }) => {
+      await desk.setUp(before);
+      const panel: Page = await desk.openPanel();
+      const enlarge: Locator = row(panel, title).getByRole('button', { name: 'Show in the full window' });
+      await expect(enlarge).toBeHidden();
+      await row(panel, title).hover();
+      await enlarge.click();
+      await expectStrip(desk, after);
+      await expect(enlarge).toBeHidden();
+    });
+  }
+
+  test('one click on a side brings the split back', async ({ desk }) => {
+    await desk.setUp('l*[ r] c');
+    const panel: Page = await desk.openPanel();
+    await row(panel, 'l').hover();
+    await row(panel, 'l').getByRole('button', { name: 'Show in the full window' }).dblclick();
+    await expectStrip(desk, 'l* r c');
+    await side(panel, 'r', 'right').click();
+    await expectStrip(desk, 'l[ r*] c');
+  });
+
+  test('is only on the tabs of a split, and works from the keyboard', async ({ desk }) => {
+    await desk.setUp('l*[ r] c');
+    const panel: Page = await desk.openPanel();
+    await row(panel, 'c').hover();
+    await expect(row(panel, 'c').locator('.enlarge')).toBeHidden();
+    await row(panel, 'r').locator('.open').focus();
+    await panel.keyboard.press('Tab');
+    await panel.keyboard.press('Enter');
+    await expectStrip(desk, 'l r* c');
+    await expect(row(panel, 'r').locator('.open')).toBeFocused();
+  });
+});
+
 test.describe('reload, sound and incognito', () => {
   test('reloads a tab without showing it', async ({ desk }) => {
     await desk.setUp('l*[ r] x');

@@ -97,6 +97,10 @@ async function start(): Promise<void> {
       run({ type: 'close', tabId });
     } else if (button.classList.contains('sound')) {
       run({ type: 'mute', tabId, muted: tabs.find((t: TabInfo): boolean => t.id === tabId)?.muted !== true });
+    } else if (button.classList.contains('enlarge')) {
+      // The button goes away with the split, and the keyboard must not lose its place.
+      if (event.detail === 0) button.closest('.row')?.querySelector<HTMLElement>('.open')?.focus();
+      run({ type: 'isolate', tabId });
     } else if (event.detail > 1) {
       // The first click was enough.
     } else if (button.classList.contains('reload')) {

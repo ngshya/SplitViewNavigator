@@ -3,6 +3,10 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.7.0
+
+- A button to enlarge one of the two tabs of a split view. It appears while the mouse is on the row. The other tab stays open, and its side button brings the split view back.
+
 ## 0.6.0
 
 - A shortcut to go to the list and back: Ctrl+Shift+Y, or Command+Shift+Y on macOS. You choose other keys from the settings.

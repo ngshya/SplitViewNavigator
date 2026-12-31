@@ -100,13 +100,17 @@ allow incognito, as at times at work, the panel says so.
 The first click acts at once, without waiting for a second one. A double click
 on a side button acts once.
 
+**Enlarge** is on the two tabs of a split, while the mouse or the keyboard is on the row. It does
+what the double click does: the tab fills the window, and the other one stays open next to
+it. The side button of the other tab makes the split again.
+
 **Reload** appears while the mouse or the keyboard is on the row. It loads the page
 again without showing it.
 
 **The speaker** appears on the tabs that play a sound, and silences them. It stays on a
 muted tab also in silence, to undo the choice.
 
-A list narrower than 170 pixels has no reload button, and below 140 no speaker.
+In a list narrower than 210 pixels the tabs of a split have no reload button. A list narrower than 170 pixels has no enlarge and reload buttons, and below 140 no speaker.
 
 **Pinned tabs** have a dot before the title. **Groups** are respected by every action
 but not shown: their name and colour need one more permission.

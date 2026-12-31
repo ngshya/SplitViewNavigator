@@ -1,6 +1,6 @@
 {
   "name": "split-view-navigator",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "description": "A tab panel that puts any tab on either side of the split view with one click.",

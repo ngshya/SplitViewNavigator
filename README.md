@@ -29,7 +29,7 @@ Each tab has these controls:
 |---|---|
 | ◧ ◨ | Puts the tab on the left or on the right of the split view. The tab it replaces stays open. Without a split view, creates one with the active tab |
 | Click on the row | Opens the tab. If it belongs to a split view, brings the split view back |
-| Double click on the row | Dissolves the split view and opens the tab in the full window |
+| Double click on the row, or the two arrows of a tab in a split | Dissolves the split view and opens the tab in the full window |
 | ↻ | Loads the page again. It appears while the mouse is on the row |
 | Speaker | Silences a tab that plays a sound, or lets it play again. Only the tabs with a sound have it |
 | ✕ | Closes the tab |

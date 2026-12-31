@@ -95,6 +95,8 @@ function fill(element: HTMLLIElement, row: Row, options: DrawOptions): void {
     showIcon(element, true);
   }
 
+  get(element, '.enlarge', HTMLButtonElement).hidden = row.half === null;
+
   const sound: HTMLButtonElement = get(element, '.sound', HTMLButtonElement);
   sound.hidden = row.sound === null;
   sound.classList.toggle('muted', row.sound === 'muted');
