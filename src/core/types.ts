@@ -16,6 +16,7 @@ export interface TabInfo {
   readonly title: string;
   readonly url: string;
   readonly favIconUrl: string | null;
+  readonly incognito: boolean;
   readonly active: boolean;
   readonly pinned: boolean;
   /** Whether it plays a sound. It stays true while the tab is muted. */
