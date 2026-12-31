@@ -33,7 +33,8 @@ window beside the browser or in the side panel, where one click puts a tab on ei
 | `src/core/tabs-api.ts`, `types.ts` | The door to the tabs, and the shared types |
 | `src/browser/chrome-tabs.ts` | The real tabs. The only file that changes them |
 | `src/browser/link-menu.ts` | The entry in the menu of the links |
-| `src/browser/page-tabs.ts`, `src/core/page-tab.ts` | Keeps in the split the tabs that its pages open |
+| `src/browser/page-tabs.ts`, `src/core/page-tab.ts` | Keeps the split in view when a page, or another app, opens a tab |
+| `src/core/lock.ts`, `src/browser/lock-store.ts`, `locks.ts` | The locked tab: where things open, how it is remembered, when it ends |
 | `src/browser/run.ts` | Runs an action from the service worker |
 | `src/core/dock.ts` | Where the list and the browser go on the screen. Pure |
 | `src/browser/list-window.ts`, `src/panel/follow.ts` | The window of the list: opens and closes it, keeps it beside the browser |

@@ -1,6 +1,6 @@
 # Privacy policy of SplitViewNavigator
 
-Last change: 30 December 2026.
+Last change: 31 December 2026.
 
 **In short: SplitViewNavigator has no server. What it reads about your tabs is used
 on your device, to show the list and move the tabs, and is never sent to the
@@ -20,6 +20,7 @@ history, your passwords or your cookies.
 On your device only, in the storage of the extension:
 
 - your settings: the theme, what to do with a replaced tab, the side and the width of the list;
+- which tab is locked in its pane, as a number that the browser gives to it, without its title or address;
 - which list windows are open, and the position the browser had before, to give it back.
 
 The browser deletes all this when you remove the extension.

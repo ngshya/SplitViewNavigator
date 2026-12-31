@@ -3,6 +3,12 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.8.0
+
+- Lock one of the two pages of a split view, with the padlock in the bar. What you open then goes in the other pane: tabs clicked in the list, new tabs, and links from other apps. Press it again to unlock.
+
+No new permission is needed.
+
 ## 0.7.0
 
 - A bar for the active tab, under "New tab": enlarge it to the full window, reload it, or silence it. After enlarging, the other tab stays open and its side button brings the split view back.

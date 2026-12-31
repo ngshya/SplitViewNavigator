@@ -75,6 +75,7 @@ function fill(element: HTMLLIElement, row: Row, options: DrawOptions): void {
   element.classList.toggle('active', row.active);
   element.classList.toggle('in-view', row.inView);
   element.classList.toggle('pinned', row.pinned);
+  get(element, '.lock', SVGElement).toggleAttribute('hidden', !row.locked);
   element.classList.toggle('half-left', row.half === 'left');
   element.classList.toggle('half-right', row.half === 'right');
 
@@ -103,7 +104,7 @@ function fill(element: HTMLLIElement, row: Row, options: DrawOptions): void {
 
   for (const side of ['left', 'right'] as const) {
     const button: HTMLButtonElement = get(element, `.${side}`, HTMLButtonElement);
-    button.disabled = !options.canSplit || !row.canPlace;
+    button.disabled = !options.canSplit || !row.canPlace || row.blocked === side;
     button.setAttribute('aria-pressed', String(row.half === side));
   }
 }

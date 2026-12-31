@@ -375,8 +375,11 @@ test.describe('tools of the active tab', () => {
         document.body.dataset['old'] = 'yes';
       });
     }
+    // A page cannot be asked anything while it loads, so wait for the end.
+    const loaded: Promise<Page> = desk.page('l').waitForEvent('load');
     await tool(panel, 'Reload').click();
-    await expect.poll((): Promise<boolean> => isOld('l')).toBe(false);
+    await loaded;
+    expect(await isOld('l')).toBe(false);
     expect(await isOld('r')).toBe(true);
     await expectStrip(desk, 'l*[ r] c');
   });
@@ -391,6 +394,108 @@ test.describe('tools of the active tab', () => {
     await tool(panel, 'Unmute').click();
     await expect(tool(panel, 'Mute')).toBeVisible();
     expect(await desk.isMuted('l')).toBe(false);
+  });
+});
+
+test.describe('lock', () => {
+  const lock = (panel: Page): Locator => panel.locator('#tools .lock');
+
+  async function openLocked(desk: Desk, strip: string): Promise<Page> {
+    await desk.setUp(strip);
+    const panel: Page = await desk.openPanel();
+    await lock(panel).click();
+    await expect(lock(panel)).toHaveAttribute('aria-pressed', 'true');
+    return panel;
+  }
+
+  test('marks the tab, and what is clicked goes in the other pane', async ({ desk }) => {
+    const panel: Page = await openLocked(desk, 'l*[ r] c d');
+    await expect(row(panel, 'l').getByRole('img', { name: 'Locked' })).toBeVisible();
+    await expect(row(panel, 'r').getByRole('img', { name: 'Locked' })).toBeHidden();
+    await row(panel, 'c').locator('.open').click();
+    await expectStrip(desk, 'l[ c*] r d');
+    await row(panel, 'd').locator('.open').click();
+    await expectStrip(desk, 'l[ d*] r c');
+    await expect(row(panel, 'l').getByRole('img', { name: 'Locked' })).toBeVisible();
+  });
+
+  test('blocks the buttons of its side, and frees them again', async ({ desk }) => {
+    const panel: Page = await openLocked(desk, 'l[ r*] c');
+    const newTab = (which: string): Locator => panel.getByRole('button', { name: `New tab on the ${which}` });
+    await expect(side(panel, 'c', 'right')).toBeDisabled();
+    await expect(side(panel, 'c', 'left')).toBeEnabled();
+    await expect(newTab('right')).toBeDisabled();
+    await expect(newTab('left')).toBeEnabled();
+    await lock(panel).click();
+    await expect(side(panel, 'c', 'right')).toBeEnabled();
+    await expect(newTab('right')).toBeEnabled();
+    await row(panel, 'c').locator('.open').click();
+    await expectStrip(desk, 'l[ r] c*');
+  });
+
+  test('a new tab opens in the free pane', async ({ desk }) => {
+    const panel: Page = await openLocked(desk, 'l*[ r] c');
+    await panel.getByRole('button', { name: 'New tab', exact: true }).click();
+    await expectStrip(desk, 'l[ New Tab*] r c');
+  });
+
+  test('a page opened by another app enters the free pane, one after the other', async ({ desk }) => {
+    await openLocked(desk, 'l*[ r] c');
+    await desk.openFromOutside('x');
+    await expectStrip(desk, 'l[ x*] c r');
+    await desk.openFromOutside('y');
+    await expectStrip(desk, 'l[ y*] c r x');
+  });
+
+  test('it opens as usual while another tab is in view', async ({ desk }) => {
+    const panel: Page = await openLocked(desk, 'l*[ r] c');
+    await desk.native('c', 'activate');
+    await expect(lock(panel)).toBeDisabled();
+    await desk.openFromOutside('x');
+    await expectStrip(desk, 'l[ r] c x*');
+  });
+
+  for (const from of ['l', 'r'] as const) {
+    test(`a link with its own new tab, from ${from}, enters the free pane`, async ({ desk }) => {
+      await openLocked(desk, 'l*[ r] c');
+      await desk.native(from, 'activate');
+      await desk.page(from).getByRole('link', { name: 'new' }).click();
+      await expect.poll((): Promise<string> => desk.strip()).toMatch(/^l\[ x\*\] /);
+    });
+
+    test(`the menu of a link, from ${from}, uses the free pane`, async ({ desk }) => {
+      await openLocked(desk, 'l*[ r] c');
+      await desk.native(from, 'activate');
+      await desk.openLink(from, 'x');
+      await expectStrip(desk, 'l[ x*] r c');
+    });
+  }
+
+  test('ends with the split, and does not come back with a new one', async ({ desk }) => {
+    const panel: Page = await openLocked(desk, 'l*[ r] c');
+    await panel.locator('#tools .enlarge').click();
+    await expectStrip(desk, 'l* r c');
+    await expect(row(panel, 'l').getByRole('img', { name: 'Locked' })).toBeHidden();
+    await side(panel, 'c', 'right').click();
+    await expectStrip(desk, 'l[ c*] r');
+    await expect(lock(panel)).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('ends when the other tab is closed', async ({ desk }) => {
+    const panel: Page = await openLocked(desk, 'l*[ r] c');
+    await desk.native('r', 'close');
+    await expect(row(panel, 'l').getByRole('img', { name: 'Locked' })).toBeHidden();
+    await side(panel, 'c', 'right').click();
+    await expectStrip(desk, 'l[ c*]');
+    await expect(lock(panel)).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('stays when the two tabs swap', async ({ desk }) => {
+    const panel: Page = await openLocked(desk, 'l*[ r] c');
+    await side(panel, 'l', 'right').click();
+    await expectStrip(desk, 'r[ l*] c');
+    await row(panel, 'c').locator('.open').click();
+    await expectStrip(desk, 'c*[ l] r');
   });
 });
 

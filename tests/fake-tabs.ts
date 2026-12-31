@@ -49,6 +49,7 @@ export class FakeTabs implements TabsApi {
         pinned: word.includes('^'),
         audible: false,
         muted: false,
+        lastAccessed: 0,
         groupId: Number(/#(\d+)/.exec(word)?.[1] ?? NONE),
         splitViewId: open,
       });
@@ -92,6 +93,7 @@ export class FakeTabs implements TabsApi {
         pinned: false,
         audible: false,
         muted: false,
+        lastAccessed: 0,
         groupId: NONE,
         splitViewId: NONE,
       };

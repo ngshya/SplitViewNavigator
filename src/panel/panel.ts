@@ -3,11 +3,13 @@
  */
 import { createChromeTabs, onTabsChange } from '../browser/chrome-tabs';
 import { browserOf, onReached } from '../browser/list-window';
+import { onLockChange, readLock, saveLock } from '../browser/lock-store';
 import { openShortcutPage } from '../browser/shortcut';
 import { inTurn } from '../browser/turns';
 import { openIncognito } from '../browser/windows';
 import { createExecutor, type Executor } from '../core/executor';
 import type { ListSide } from '../core/list-options';
+import { freeSideOf } from '../core/lock';
 import { createRefresher, type Refresher } from '../core/refresher';
 import { rowsOf, type Row } from '../core/rows';
 import type { TabsApi } from '../core/tabs-api';
@@ -39,22 +41,33 @@ async function start(): Promise<void> {
   const api: TabsApi = createChromeTabs(windowId);
   const list: TabList = createTabList(listElement, get(document, '#row', HTMLTemplateElement));
   let tabs: Snapshot = [];
+  let lockedId: number | null = null;
   let activeId: number | undefined;
   /** Whether the next change comes from the panel itself. */
   let ownChange: boolean = false;
 
-  const tools: Tools = createTools(get(document, '#tools', HTMLElement), run);
+  const tools: Tools = createTools(get(document, '#tools', HTMLElement), {
+    run,
+    onLock: (tabId: number | null): void => {
+      saveLock(windowId, tabId).catch(report);
+    },
+  });
 
   function draw(): void {
-    const rows: Row[] = rowsOf(tabs, search.value);
+    const rows: Row[] = rowsOf(tabs, search.value, lockedId);
     const filtered: boolean = search.value.trim() !== '';
     // With a filter the visible places are not the real ones.
     list.draw(rows, { canSplit: api.canSplit, canDrag: !filtered });
-    tools.draw(tabs);
+    tools.draw(tabs, lockedId);
+    const free: Side | null = freeSideOf(tabs, lockedId);
+    for (const side of ['left', 'right'] as const) {
+      get(newTab, `.${side}`, HTMLButtonElement).disabled = !api.canSplit || (free !== null && free !== side);
+    }
     empty.hidden = rows.some((row: Row): boolean => row.matches);
   }
 
   async function refresh(): Promise<void> {
+    lockedId = await readLock(windowId);
     tabs = await api.query();
     draw();
     const active: number | undefined = tabs.find((t: TabInfo): boolean => t.active)?.id;
@@ -70,6 +83,7 @@ async function start(): Promise<void> {
 
   const executor: Executor = createExecutor(api, {
     exclusive: (task: () => Promise<Result>): Promise<Result> => inTurn('tabs', task),
+    lockedId: (): Promise<number | null> => readLock(windowId),
     onBusyChange: (busy: boolean): void => {
       if (busy) ownChange = true;
       refresher.hold(busy);
@@ -116,9 +130,7 @@ async function start(): Promise<void> {
   });
 
   for (const side of ['left', 'right'] as const) {
-    const button: HTMLButtonElement = get(newTab, `.${side}`, HTMLButtonElement);
-    button.disabled = !api.canSplit;
-    connectNewTab(button, side);
+    connectNewTab(get(newTab, `.${side}`, HTMLButtonElement), side);
   }
   connectNewTab(get(newTab, '.open', HTMLButtonElement), null);
   get(newTab, '.incognito', HTMLButtonElement).addEventListener('click', (event: MouseEvent): void => {
@@ -169,6 +181,9 @@ async function start(): Promise<void> {
     notice.hidden = false;
   }
   onTabsChange((): void => {
+    refresher.request();
+  });
+  onLockChange((): void => {
     refresher.request();
   });
   await refresh();

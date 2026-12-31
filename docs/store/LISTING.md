@@ -23,6 +23,7 @@ Split view is great until you want to change one of the two pages. SplitViewNavi
 WHAT YOU CAN DO
 • Put any tab on either side of the split view. The tab it replaces stays open.
 • Start a split view from the list, with the tab you are reading.
+• Lock one page in its pane: new tabs, and links from other apps, open in the other one.
 • Open a new tab directly on the left or on the right, or a new incognito window.
 • See which tabs play a sound and silence them with one click.
 • Right click on a link and open it in the other pane, without losing your place.
