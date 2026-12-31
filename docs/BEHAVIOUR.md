@@ -96,8 +96,8 @@ the buttons that each tab needs, so there is room for the titles.
 
 | Button | What happens |
 |---|---|
-| Enlarge | The same as the double click on the row: the tab fills the window, and the other one stays open next to it. The side button of the other tab makes the split again. Disabled when the tab is not in a split |
 | Lock | The tab keeps its pane, see below. Pressed again, it unlocks, from either of the two tabs. Disabled when the tab is not in a split |
+| Enlarge | The same as the double click on the row: the tab fills the window, and the other one stays open next to it. The side button of the other tab makes the split again. Disabled when the tab is not in a split |
 | Reload | Loads the page again |
 | Speaker | Silences the tab, also before it plays, or lets it play again |
 
