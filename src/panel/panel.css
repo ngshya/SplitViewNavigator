@@ -137,37 +137,19 @@ header {
   background: var(--alert);
 }
 
-/* Its buttons stand in the same columns as those of the rows. */
-#new-tab {
-  display: flex;
-  align-items: center;
-  height: 30px;
-  margin: 4px 6px 0;
-  padding-right: 3px;
-}
-
-#new-tab .open:hover {
-  background: var(--hover);
-}
-
-#new-tab .open svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-
-#tools {
+/* The two lines of buttons above the list, in the same columns. */
+.bar {
   display: flex;
   gap: 4px;
-  margin: 2px 6px 0;
+  margin: 4px 6px 0;
 }
 
-#tools .action {
+.bar .action {
   flex: 1;
   background: var(--hover);
 }
 
-#tools .action:hover:not(:disabled) {
+.bar .action:hover:not(:disabled) {
   background: var(--line);
 }
 
@@ -323,8 +305,7 @@ svg.lock {
   display: none;
 }
 
-.title,
-#new-tab .name {
+.title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

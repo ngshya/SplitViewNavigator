@@ -132,7 +132,7 @@ async function start(): Promise<void> {
   for (const side of ['left', 'right'] as const) {
     connectNewTab(get(newTab, `.${side}`, HTMLButtonElement), side);
   }
-  connectNewTab(get(newTab, '.open', HTMLButtonElement), null);
+  connectNewTab(get(newTab, '.full', HTMLButtonElement), null);
   get(newTab, '.incognito', HTMLButtonElement).addEventListener('click', (event: MouseEvent): void => {
     if (event.detail > 1) return;
     openIncognito().catch((error: unknown): void => {

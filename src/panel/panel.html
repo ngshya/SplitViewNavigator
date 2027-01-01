@@ -39,10 +39,9 @@
       <button id="shortcut" type="button" title="Choose the keys in the page of the browser"></button>
     </section>
     <p id="notice" hidden></p>
-    <div id="new-tab">
-      <button class="open" type="button" title="New tab in the full window" aria-label="New tab">
+    <div id="new-tab" class="bar" role="toolbar" aria-label="Open">
+      <button class="action full" type="button" title="New tab in the full window" aria-label="New tab">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path class="frame" d="M8 3v10M3 8h10" /></svg>
-        <span class="name">New tab</span>
       </button>
       <button class="action left" type="button" title="New tab on the left" aria-label="New tab on the left">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect class="frame" x="1.5" y="2.5" width="13" height="11" rx="2" /><path class="half" d="M8 2.5H3.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2H8z" /></svg>
@@ -54,7 +53,7 @@
         <svg viewBox="0 0 16 16" aria-hidden="true"><path class="frame" d="M1.5 7.5h13M4 7.5l1.2-4.5 2.8.8 2.8-.8L12 7.5M6.7 11.2q1.3-.9 2.6 0" /><circle class="frame" cx="4.6" cy="11.5" r="2" /><circle class="frame" cx="11.4" cy="11.5" r="2" /></svg>
       </button>
     </div>
-    <div id="tools" role="toolbar" aria-label="Active tab">
+    <div id="tools" class="bar" role="toolbar" aria-label="Active tab">
       <button class="action lock" type="button" title="Lock the active tab in its pane" aria-label="Lock" aria-pressed="false" disabled>
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect class="half" x="3" y="7" width="10" height="7" rx="1.5" /><path class="frame open-lock" d="M5.3 7V4.6a2.7 2.7 0 0 1 5.2-1" /><path class="frame closed-lock" d="M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2" /></svg>
       </button>

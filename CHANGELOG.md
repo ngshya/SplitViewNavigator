@@ -3,6 +3,12 @@
 What people who use the extension will notice. Each version has its own title,
 and the text below it becomes the page of the release.
 
+## 0.8.2
+
+- The two lines of buttons above the list now look the same. The plus opens a new tab in the full window, as the words "New tab" did.
+
+No new permission is needed.
+
 ## 0.8.1
 
 - More privacy in incognito: if you allow the extension there, the list no longer asks the sites for the icons of those tabs. It shows the first letter of the title. Before, the request left from the normal profile.
