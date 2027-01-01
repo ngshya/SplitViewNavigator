@@ -34,17 +34,17 @@ Each tab has these controls:
 | ✕ | Closes the tab |
 | Drag | Changes the order. The two tabs of a split view move together |
 
-**Active tab.** The bar under "New tab" enlarges the active tab to the full window, reloads it
+**Active tab.** The second line of buttons enlarges the active tab to the full window, reloads it
 or silences it. After enlarging, the side button of the other tab brings the split view back.
 
-**Lock.** The padlock in the same bar keeps the active tab in its pane. From then on what you
+**Lock.** The padlock in the same line keeps the active tab in its pane. From then on what you
 open goes in the other pane: tabs clicked in the list, new tabs, and links from other
 apps. Press it again to unlock. A plain click on a link inside the locked page still changes
 that page.
 
-**New tab.** The line above the list opens a new tab: in the full window from its
-name, or directly on the left or on the right of the page you are reading. Its last button
-opens a new incognito window.
+**New tab.** The first line of buttons opens a new tab: in the full window with the plus,
+or directly on the left or on the right of the page you are reading. Its last button opens
+a new incognito window.
 
 The field at the top searches titles and addresses. Esc empties it.
 

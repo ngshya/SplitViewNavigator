@@ -70,12 +70,13 @@ At the end X is the active tab.
 
 ## New tab
 
-The line above the list works as a row for a tab that is not open yet.
+The first line of buttons opens what is not open yet. Above the list there are two such lines,
+with the same look and the same columns. The name of each button appears under the mouse.
 
 | Situation | What happens |
 |---|---|
 | Side button, no split in view | The new tab opens on the chosen side, and the active tab stays on the other |
-| Click on the name | The new tab opens at the end, in the full window. A split view stays as it is, out of view |
+| Plus | The new tab opens at the end, in the full window. A split view stays as it is, out of view |
 | Side button, a split in view | The new tab takes the place of the tab on the chosen side, which stays open right after the split |
 
 It shows the page that the browser gives to the new tabs, and takes the group and
@@ -84,7 +85,7 @@ double click opens one tab only. It enters the split also when something else, s
 as another extension, shows every new tab at once: this is true for the links too. If the split cannot be made, the new tab is closed
 and the others are put back.
 
-The last button of the line opens a new incognito window. The browser never mixes the
+The last button of this line opens a new incognito window. The browser never mixes the
 two kinds of tabs, so there is no side to choose. The extension does not see the tabs of
 that window, unless the user allows it in the page of the extensions. If the browser does not
 allow incognito, as at times at work, the panel says so.
@@ -95,7 +96,7 @@ icons of incognito tabs: it shows the first letter of the title.
 
 ## Tools of the active tab
 
-The bar under the line "New tab" acts on the active tab, the one in bold. The rows have only
+The second line of buttons acts on the active tab, the one in bold. The rows have only
 the buttons that each tab needs, so there is room for the titles.
 
 | Button | What happens |

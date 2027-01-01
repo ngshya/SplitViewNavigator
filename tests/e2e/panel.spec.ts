@@ -397,6 +397,23 @@ test.describe('tools of the active tab', () => {
   });
 });
 
+test('the two lines of buttons have the same look and the same columns', async ({ desk }) => {
+  await desk.setUp('l*[ r]');
+  const panel: Page = await desk.openPanel();
+  const look = (line: string): Promise<unknown[]> =>
+    panel.locator(`${line} button`).evaluateAll((buttons: Element[]): unknown[] =>
+      buttons.map((button: Element): unknown => {
+        const { x, width, height } = button.getBoundingClientRect();
+        return [x, width, height, getComputedStyle(button).backgroundColor, button.textContent.trim()];
+      }),
+    );
+  for (const width of [330, 120]) {
+    await panel.setViewportSize({ width, height: 400 });
+    expect(await look('#new-tab')).toHaveLength(4);
+    expect(await look('#new-tab')).toEqual(await look('#tools'));
+  }
+});
+
 test.describe('lock', () => {
   const lock = (panel: Page): Locator => panel.locator('#tools .lock');
 
